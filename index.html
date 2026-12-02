@@ -22,7 +22,6 @@
             --card-white: #ffffff;
             --ink-dark: #0b2d30;
             --ink-muted: #557072;
-            --accent-red: #dc2626;
         }
 
         body {
@@ -173,7 +172,7 @@
 
     <!-- Top Floating Pill Header dengan Susun Shape -->
     <header class="sticky top-3 z-30 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-7xl mx-auto bg-[#f7fbfb]/95 backdrop-blur-md rounded-full border border-[#0c3b3e]/15 border-b-2 border-b-red-600 shadow-md px-4 sm:px-6">
+        <div class="max-w-7xl mx-auto bg-[#f7fbfb]/95 backdrop-blur-md rounded-full border border-[#0c3b3e]/15 border-b-2 border-b-[#0c3b3e]/40 shadow-md px-4 sm:px-6">
             <div class="flex items-center justify-between h-14 sm:h-16">
                 <!-- Brand / Logo -->
                 <div class="flex items-center space-x-3 min-w-0">
@@ -187,14 +186,9 @@
                     </div>
                 </div>
 
-                <!-- Right Controls: Quick Switch + Realtime Pill -->
+                <!-- Right Controls: Realtime Pill -->
                 <div class="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
-                    <a href="https://fuel-input.vercel.app" target="_blank" rel="noopener" class="group btn-pill-anim hidden md:inline-flex items-center space-x-1.5 px-3.5 py-1.5 text-xs font-semibold bg-[#0c3b3e] text-white">
-                        <span>Input Form</span>
-                        <span class="btn-arrow-icon text-emerald-300">&rarr;</span>
-                    </a>
-
-                    <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/90 shadow-2xs">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold bg-[#0c3b3e]/8 text-[#0c3b3e] border border-[#0c3b3e]/20 shadow-2xs">
                         <span class="w-1.5 h-1.5 mr-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
                         Realtime Monitor
                     </span>
@@ -474,7 +468,7 @@
                         <input type="text" id="editFuelStorage" class="w-full bg-white border border-[#0c3b3e]/15 rounded-xl p-2.5 outline-none focus:border-[#0c3b3e]">
                     </div>
                     <div>
-                        <label class="block font-semibold text-[#0b2d30] mb-1">Transaction</label>
+                        <label class="block font-semibold text-[#0b2d3e]/15 rounded-xl p-2.5 outline-none focus:border-[#0c3b3e] mb-1">Transaction</label>
                         <select id="editReceiptIssued" class="w-full bg-white border border-[#0c3b3e]/15 rounded-xl p-2.5 outline-none focus:border-[#0c3b3e]">
                             <option value="ISSUED">ISSUED</option>
                             <option value="RECEIPT">RECEIPT</option>
