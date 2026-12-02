@@ -63,13 +63,6 @@
             box-shadow: 0 10px 24px -14px rgba(11, 45, 48, 0.18);
         }
 
-        .shape-white-tile {
-            background-color: var(--card-white);
-            border-radius: 20px;
-            border: 1px solid rgba(12, 59, 62, 0.08);
-            box-shadow: 0 8px 18px -12px rgba(11, 45, 48, 0.14);
-        }
-
         /* Lekukan / Cutout Accent di Sudut Kartu */
         .shape-notched-card {
             position: relative;
@@ -150,10 +143,6 @@
             animation: wave 3s linear infinite;
         }
 
-        .border-t-bni-navy {
-            border-top-color: #0f172a !important;
-        }
-
         /* Styling tombol dinamis dari script.js (Lihat Foto & Edit) */
         #logsTableBody button {
             border-radius: 9999px !important;
@@ -200,19 +189,19 @@
     <!-- Main Content Container -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
 
-        <!-- KPI Metrics Grid: Susun Shape (Blok Teal Bertumpuk dengan Kartu Terang) -->
+        <!-- KPI Metrics Grid: Susun Shape -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
-            <!-- Kiri (5 Kolom): Panel Teal Utama + 2 Sub-Shape (Total Transaksi & Volume) -->
-            <div class="lg:col-span-5 shape-teal-panel p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+            <!-- Kiri (7 Kolom): Panel Teal Utama -> Total Transaksi & Sisa Stok Fuel + Animasi Tangki -->
+            <div class="lg:col-span-7 shape-teal-panel p-4 sm:p-5 flex flex-col justify-between gap-3.5">
                 <div class="flex items-center justify-between px-1">
                     <span class="text-[11px] font-bold uppercase tracking-widest text-teal-200/85">Ringkasan Operasional</span>
                     <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/10 text-teal-100 text-xs font-bold">&#9670;</span>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
                     <!-- Card 1: Total Transaksi -->
-                    <div class="shape-notched-card p-4 flex flex-col justify-between min-h-[104px]">
+                    <div class="sm:col-span-5 shape-notched-card p-4 flex flex-col justify-between min-h-[116px]">
                         <div class="flex items-center justify-between">
                             <p class="text-[11px] font-bold uppercase tracking-wide text-[#557072]">Total Transaksi</p>
                             <span class="w-2 h-2 rounded-full bg-[#0c3b3e]"></span>
@@ -223,16 +212,38 @@
                         </div>
                     </div>
 
-                    <!-- Card 2: Dinamis Sesuai Jenis Filter TX -->
-                    <div class="shape-notched-card p-4 flex flex-col justify-between min-h-[104px]">
-                        <div class="flex items-center justify-between gap-1">
-                            <p id="statTxLabel" class="text-[11px] font-bold uppercase tracking-wide text-[#557072] truncate">Total Volume Solar</p>
-                            <span class="w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0"></span>
+                    <!-- Card 2 (Posisi Baru): Sisa Stok Fuel + Animated Fuel Tank Widget -->
+                    <div class="sm:col-span-7 shape-notched-card p-4 flex items-center space-x-3.5 min-h-[116px]">
+                        <!-- Visual Tangki -->
+                        <div class="relative w-12 h-16 bg-slate-900 border-2 border-[#0c3b3e] rounded-2xl overflow-hidden flex-shrink-0 flex flex-col justify-end shadow-inner">
+                            <!-- Penanda Garis Level Tangki -->
+                            <div class="absolute inset-0 flex flex-col justify-between py-1.5 px-1 z-10 opacity-35 pointer-events-none">
+                                <div class="w-full h-px bg-white"></div>
+                                <div class="w-full h-px bg-white"></div>
+                                <div class="w-full h-px bg-white"></div>
+                            </div>
+                            <!-- Cairan Air Cyan/Biru dengan Animasi Wave -->
+                            <div id="tankFluid" class="w-[200%] bg-gradient-to-t from-cyan-600 to-blue-500 wave-animation transition-all duration-700 ease-out relative opacity-90" style="height: 0%;">
+                                <div class="absolute top-0 left-0 w-full h-1 bg-cyan-300 shadow-sm"></div>
+                            </div>
                         </div>
-                        <div class="mt-3 flex items-end justify-between gap-2">
-                            <p id="statTxAmount" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 tabular-nums leading-none truncate">0 L</p>
+
+                        <!-- Informasi Sisa Stok -->
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2">
+                                <p class="text-[11px] font-bold text-[#557072] uppercase tracking-wider truncate">Sisa Stok fuel</p>
+                                <span class="w-2 h-2 rounded-full bg-cyan-500 flex-shrink-0"></span>
+                            </div>
+                            <p id="tankVolume" class="text-2xl sm:text-3xl font-extrabold text-[#0b2d30] tabular-nums truncate mt-1">0 L</p>
+                            <p class="text-[10px] text-[#557072] truncate mt-0.5">Saldo tangki terhitung otomatis</p>
                         </div>
                     </div>
+                </div>
+
+                <!-- Target tersembunyi untuk kompatibilitas script.js -->
+                <div class="hidden" aria-hidden="true">
+                    <span id="statTxLabel">Total Volume Solar</span>
+                    <span id="statTxAmount">0 L</span>
                 </div>
 
                 <div class="shape-teal-wire px-3.5 py-2 flex items-center justify-between text-[11px] text-teal-100/80">
@@ -241,51 +252,21 @@
                 </div>
             </div>
 
-            <!-- Kanan (7 Kolom): Shape Terang Bertumpuk (Site Aktif & Animated Fuel Tank Widget) -->
-            <div class="lg:col-span-7 shape-light-block p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-12 gap-4 items-stretch">
-
-                <!-- Card 3: Site Aktif -->
-                <div class="sm:col-span-5 shape-notched-card p-4 flex flex-col justify-between bg-white">
+            <!-- Kanan (5 Kolom): Shape Terang Bertumpuk -> Site Aktif -->
+            <div class="lg:col-span-5 shape-light-block p-4 sm:p-5 flex flex-col justify-between">
+                <div class="shape-notched-card p-5 h-full flex flex-col justify-between bg-white">
                     <div class="flex items-center justify-between">
                         <p class="text-[11px] font-bold uppercase tracking-wider text-[#557072]">Site Aktif</p>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#0c3b3e] text-white">AREA</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#0c3b3e] text-white">AREA</span>
                     </div>
-                    <div class="my-3">
+                    <div class="my-4">
                         <p id="statActiveSite" class="text-2xl sm:text-3xl font-extrabold text-[#0b2d30] tracking-tight truncate">ALL SITE</p>
                     </div>
-                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-[#557072]">
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-[#557072]">
                         <span>Filter Lokasi</span>
                         <span class="font-semibold text-[#0c3b3e]">&bull; Aktif</span>
                     </div>
                 </div>
-
-                <!-- Card 4: Animated Fuel Tank Widget -->
-                <div class="sm:col-span-7 shape-notched-card p-4 flex items-center space-x-4 bg-white">
-                    <!-- Visual Tangki -->
-                    <div class="relative w-14 h-20 bg-slate-900 border-2 border-[#0c3b3e] rounded-2xl overflow-hidden flex-shrink-0 flex flex-col justify-end shadow-inner">
-                        <!-- Penanda Garis Level Tangki -->
-                        <div class="absolute inset-0 flex flex-col justify-between py-2 px-1.5 z-10 opacity-35 pointer-events-none">
-                            <div class="w-full h-px bg-white"></div>
-                            <div class="w-full h-px bg-white"></div>
-                            <div class="w-full h-px bg-white"></div>
-                        </div>
-                        <!-- Cairan Air Cyan/Biru dengan Animasi Wave -->
-                        <div id="tankFluid" class="w-[200%] bg-gradient-to-t from-cyan-600 to-blue-500 wave-animation transition-all duration-700 ease-out relative opacity-90" style="height: 0%;">
-                            <div class="absolute top-0 left-0 w-full h-1 bg-cyan-300 shadow-sm"></div>
-                        </div>
-                    </div>
-
-                    <!-- Informasi Sisa Stok -->
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-center justify-between gap-2">
-                            <p class="text-[11px] font-bold text-[#557072] uppercase tracking-wider truncate">Sisa Stok fuel</p>
-                            <span class="w-6 h-6 rounded-full bg-[#0c3b3e]/10 text-[#0c3b3e] flex items-center justify-center text-xs font-bold flex-shrink-0">&#9679;</span>
-                        </div>
-                        <p id="tankVolume" class="text-2xl sm:text-3xl font-extrabold text-[#0b2d30] tabular-nums truncate mt-1.5">0 L</p>
-                        <p class="text-[11px] text-[#557072] truncate mt-1">Saldo tangki terhitung otomatis</p>
-                    </div>
-                </div>
-
             </div>
 
         </section>
@@ -468,7 +449,7 @@
                         <input type="text" id="editFuelStorage" class="w-full bg-white border border-[#0c3b3e]/15 rounded-xl p-2.5 outline-none focus:border-[#0c3b3e]">
                     </div>
                     <div>
-                        <label class="block font-semibold text-[#0b2d3e]/15 rounded-xl p-2.5 outline-none focus:border-[#0c3b3e] mb-1">Transaction</label>
+                        <label class="block font-semibold text-[#0b2d3e] mb-1">Transaction</label>
                         <select id="editReceiptIssued" class="w-full bg-white border border-[#0c3b3e]/15 rounded-xl p-2.5 outline-none focus:border-[#0c3b3e]">
                             <option value="ISSUED">ISSUED</option>
                             <option value="RECEIPT">RECEIPT</option>
@@ -506,7 +487,7 @@
                         <input type="text" id="editHmFuelTruck" class="w-full bg-white border border-[#0c3b3e]/15 rounded-xl p-2.5 outline-none focus:border-[#0c3b3e]">
                     </div>
                     <div>
-                        <label class="block font-semibold text-[#0b2d30] mb-1">No Voucher</label>
+                        <label class="block font-semibold text-[#0b2d3e] mb-1">No Voucher</label>
                         <input type="text" id="editNoVoucher" class="w-full bg-white border border-[#0c3b3e]/15 rounded-xl p-2.5 outline-none focus:border-[#0c3b3e]">
                     </div>
                 </div>
