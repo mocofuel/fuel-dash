@@ -15,7 +15,7 @@
     <style>
         :root {
             --glass-bg: #e9eef5;
-            --glass-border: rgba(255, 255, 255, 0.92);
+            --glass-border: rgba(255, 255, 255, 0.95);
             --glass-line: rgba(15, 23, 42, 0.08);
             --ink-primary: #0f172a;
             --ink-secondary: #5a677d;
@@ -23,12 +23,13 @@
             --pill-dark-hover: #232836;
         }
 
+        /* Lapisan 1: Dasar Web Berwarna Gradient Pastel Tipis */
         body {
             font-family: 'Inter', sans-serif;
             background:
-                radial-gradient(circle at 10% 10%, rgba(196, 181, 253, 0.34), transparent 45%),
-                radial-gradient(circle at 88% 15%, rgba(167, 243, 208, 0.32), transparent 44%),
-                radial-gradient(circle at 50% 95%, rgba(186, 230, 253, 0.28), transparent 50%),
+                radial-gradient(circle at 10% 10%, rgba(196, 181, 253, 0.36), transparent 45%),
+                radial-gradient(circle at 88% 15%, rgba(167, 243, 208, 0.34), transparent 44%),
+                radial-gradient(circle at 50% 95%, rgba(186, 230, 253, 0.3), transparent 50%),
                 var(--glass-bg);
             color: var(--ink-primary);
             overflow-x: hidden;
@@ -42,22 +43,22 @@
             font-variant-numeric: tabular-nums;
         }
 
-        /* Ice Glass Frame & Cards dengan Gradient Pastel Tipis Seragam */
+        /* Lapisan 2: Bingkai / Wadah Sebelum Card Tetap Putih Normal */
         .ice-shell {
-            background: linear-gradient(115deg, rgba(237, 233, 254, 0.62) 0%, rgba(255, 255, 255, 0.82) 50%, rgba(220, 252, 231, 0.62) 100%);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, 0.92);
             border: 1px solid var(--glass-border);
             box-shadow:
-                0 18px 36px -18px rgba(15, 23, 42, 0.15),
-                inset 0 1px 0 rgba(255, 255, 255, 0.95);
+                0 16px 32px -18px rgba(15, 23, 42, 0.14),
+                0 0 0 1px var(--glass-line),
+                inset 0 1px 0 rgba(255, 255, 255, 1);
             border-radius: 28px;
         }
 
+        /* Lapisan 3: Kartu-Kartu dengan Gradient Pastel Tipis */
         .ice-card,
         .ice-card-gradient {
-            background: linear-gradient(105deg, rgba(233, 224, 255, 0.46) 0%, rgba(255, 255, 255, 0.9) 52%, rgba(209, 250, 229, 0.48) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.95);
+            background: linear-gradient(105deg, rgba(233, 224, 255, 0.48) 0%, rgba(255, 255, 255, 0.95) 52%, rgba(209, 250, 229, 0.5) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.96);
             box-shadow:
                 0 10px 24px -14px rgba(15, 23, 42, 0.14),
                 0 0 0 1px var(--glass-line),
@@ -76,7 +77,7 @@
         }
 
         .ice-pill-control {
-            background: linear-gradient(105deg, rgba(237, 233, 254, 0.45) 0%, rgba(255, 255, 255, 0.92) 55%, rgba(220, 252, 231, 0.45) 100%);
+            background: linear-gradient(105deg, rgba(237, 233, 254, 0.45) 0%, rgba(255, 255, 255, 0.96) 55%, rgba(220, 252, 231, 0.45) 100%);
             border: 1px solid rgba(255, 255, 255, 0.95);
             box-shadow:
                 0 4px 12px -6px rgba(15, 23, 42, 0.12),
@@ -165,9 +166,9 @@
 </head>
 <body class="antialiased min-h-screen pb-10">
 
-    <!-- Top Floating Glass Pill Header -->
+    <!-- Top Floating Pill Header (Putih Bersih) -->
     <header class="sticky top-3 z-30 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-7xl mx-auto bg-gradient-to-r from-[#ede9fe]/75 via-white/90 to-[#dcfce7]/75 backdrop-blur-md rounded-full border border-white/95 border-b-2 border-b-slate-900/15 shadow-md px-4 sm:px-6">
+        <div class="max-w-7xl mx-auto bg-white/95 rounded-full border border-white border-b-2 border-b-slate-900/15 shadow-md px-4 sm:px-6">
             <div class="flex items-center justify-between h-14 sm:h-16">
                 <!-- Brand / Logo -->
                 <div class="flex items-center space-x-3 min-w-0">
@@ -183,7 +184,7 @@
 
                 <!-- Status Pill -->
                 <div class="flex items-center space-x-2 flex-shrink-0">
-                    <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold bg-white/90 text-[#0f172a] border border-slate-200/80 shadow-2xs">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-50 text-[#0f172a] border border-slate-200/80 shadow-2xs">
                         <span class="w-1.5 h-1.5 mr-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
                         Realtime Monitor
                     </span>
@@ -195,18 +196,18 @@
     <!-- Main Content Container -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
 
-        <!-- KPI Metrics Grid: Frosted Ice Shell -->
+        <!-- KPI Metrics Grid: Lapisan 2 Putih Bersih + Card Berwarna Gradient Tipis -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
-            <!-- Kiri (7 Kolom): Panel Glass Utama -> Total Transaksi & Sisa Stok Fuel + Animasi Tangki -->
+            <!-- Kiri (7 Kolom): Lapisan 2 Putih Bersih -> Card Total Transaksi & Card Sisa Stok Fuel -->
             <div class="lg:col-span-7 ice-shell p-4 sm:p-5 flex flex-col justify-between gap-3.5">
                 <div class="flex items-center justify-between px-1">
                     <span class="text-[11px] font-bold uppercase tracking-widest text-[#5a677d]">Ringkasan Operasional</span>
-                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/90 text-[#0f172a] border border-slate-200/70 text-xs font-bold">&#9670;</span>
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-50 text-[#0f172a] border border-slate-200/80 text-xs font-bold">&#9670;</span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
-                    <!-- Card 1: Total Transaksi -->
+                    <!-- Card 1: Total Transaksi (Gradient Tipis) -->
                     <div class="sm:col-span-5 ice-card p-4 flex flex-col justify-between min-h-[116px]">
                         <div class="flex items-center justify-between">
                             <p class="text-[11px] font-bold uppercase tracking-wide text-[#5a677d]">Total Transaksi</p>
@@ -218,19 +219,19 @@
                         </div>
                     </div>
 
-                    <!-- Card 2 (Posisi Utama): Sisa Stok Fuel + Animated Fuel Tank Widget -->
+                    <!-- Card 2: Sisa Stok Fuel + Animated Fuel Tank Widget (Gradient Tipis) -->
                     <div class="sm:col-span-7 ice-card-gradient p-4 flex items-center space-x-3.5 min-h-[116px]">
                         <!-- Visual Tangki (Cairan Lebih Soft) -->
-                        <div class="relative w-12 h-16 bg-slate-100/90 border-2 border-slate-300/90 rounded-2xl overflow-hidden flex-shrink-0 flex flex-col justify-end shadow-inner">
+                        <div class="relative w-12 h-16 bg-white/90 border-2 border-slate-300/90 rounded-2xl overflow-hidden flex-shrink-0 flex flex-col justify-end shadow-inner">
                             <!-- Penanda Garis Level Tangki -->
-                            <div class="absolute inset-0 flex flex-col justify-between py-1.5 px-1 z-10 opacity-50 pointer-events-none">
+                            <div class="absolute inset-0 flex flex-col justify-between py-1.5 px-1 z-10 opacity-55 pointer-events-none">
                                 <div class="w-full h-px bg-white"></div>
                                 <div class="w-full h-px bg-white"></div>
                                 <div class="w-full h-px bg-white"></div>
                             </div>
                             <!-- Cairan Soft Sky/Aqua/Lavender dengan Animasi Wave -->
                             <div id="tankFluid" class="w-[200%] bg-gradient-to-t from-sky-300/85 via-cyan-200/85 to-indigo-200/80 wave-animation transition-all duration-700 ease-out relative" style="height: 0%;">
-                                <div class="absolute top-0 left-0 w-full h-1 bg-white/85 shadow-2xs"></div>
+                                <div class="absolute top-0 left-0 w-full h-1 bg-white/90 shadow-2xs"></div>
                             </div>
                         </div>
 
@@ -258,7 +259,7 @@
                 </div>
             </div>
 
-            <!-- Kanan (5 Kolom): Panel Glass -> Site Aktif -->
+            <!-- Kanan (5 Kolom): Lapisan 2 Putih Bersih -> Card Site Aktif Berwarna Gradient Tipis -->
             <div class="lg:col-span-5 ice-shell p-4 sm:p-5 flex flex-col justify-between">
                 <div class="ice-card p-5 h-full flex flex-col justify-between">
                     <div class="flex items-center justify-between">
@@ -277,7 +278,7 @@
 
         </section>
 
-        <!-- Filter Bar & Actions: Ice Shell -->
+        <!-- Filter Bar & Actions: Lapisan 2 Putih Bersih -->
         <section class="ice-shell p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
 
             <!-- Filters Group -->
@@ -336,20 +337,20 @@
             </button>
         </section>
 
-        <!-- Table Data Section: Ice Shell -->
+        <!-- Table Data Section: Lapisan 2 Putih Bersih + Panel Tabel Berwarna Gradient Tipis -->
         <section class="ice-shell p-2 sm:p-3 overflow-hidden">
-            <div class="bg-gradient-to-r from-[#ede9fe]/45 via-white/92 to-[#dcfce7]/45 rounded-[22px] overflow-hidden border border-white/95 shadow-xs">
-                <div class="px-5 py-3.5 border-b border-slate-200/75 flex flex-wrap justify-between items-center gap-2 bg-white/75">
+            <div class="bg-gradient-to-r from-[#ede9fe]/48 via-white/95 to-[#dcfce7]/48 rounded-[22px] overflow-hidden border border-white/95 shadow-xs">
+                <div class="px-5 py-3.5 border-b border-slate-200/75 flex flex-wrap justify-between items-center gap-2 bg-white/80">
                     <div class="flex items-center space-x-2.5">
                         <span class="w-2.5 h-2.5 rounded-full bg-[#14171f]"></span>
                         <h2 class="text-xs font-extrabold text-[#0f172a] uppercase tracking-wider">Riwayat Transaksi</h2>
                     </div>
-                    <span class="text-[11px] font-semibold px-3 py-1 rounded-full bg-white/90 text-[#5a677d] border border-slate-200/70">HO Monitoring Control</span>
+                    <span class="text-[11px] font-semibold px-3 py-1 rounded-full bg-white text-[#5a677d] border border-slate-200/70">HO Monitoring Control</span>
                 </div>
 
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs tabular-nums">
-                        <thead class="bg-gradient-to-r from-[#ede9fe]/55 via-[#f8fafc]/90 to-[#dcfce7]/55 border-b border-slate-200/80 text-[#0f172a] font-bold">
+                        <thead class="bg-gradient-to-r from-[#ede9fe]/55 via-white/95 to-[#dcfce7]/55 border-b border-slate-200/80 text-[#0f172a] font-bold">
                             <tr>
                                 <th class="p-3 whitespace-nowrap">Waktu Input</th>
                                 <th class="p-3 whitespace-nowrap">Site</th>
@@ -367,7 +368,7 @@
                                 <th class="p-3 text-center whitespace-nowrap">Action</th>
                             </tr>
                         </thead>
-                        <tbody id="logsTableBody" class="divide-y divide-slate-200/60 text-slate-700 bg-white/85">
+                        <tbody id="logsTableBody" class="divide-y divide-slate-200/60 text-slate-700 bg-white/90">
                             <tr>
                                 <td colspan="14" class="p-8 text-center text-slate-400">Memuat data transaksi...</td>
                             </tr>
@@ -376,7 +377,7 @@
                 </div>
 
                 <!-- Footer Pagination Bar -->
-                <div class="px-5 py-3.5 border-t border-slate-200/75 bg-gradient-to-r from-[#ede9fe]/40 via-white/80 to-[#dcfce7]/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#5a677d]">
+                <div class="px-5 py-3.5 border-t border-slate-200/75 bg-gradient-to-r from-[#ede9fe]/45 via-white/90 to-[#dcfce7]/45 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#5a677d]">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="font-medium">Tampilkan</span>
                         <select id="rowsPerPageSelect" onchange="changeRowsPerPage()" class="ice-pill-control text-xs font-bold text-[#0f172a] px-3 py-1 outline-none cursor-pointer">
@@ -392,7 +393,7 @@
                         <button id="prevBtn" onclick="prevPage()" class="btn-pill-anim px-3.5 py-1.5 bg-white border border-slate-200 text-[#0f172a] hover:bg-[#14171f] hover:text-white disabled:opacity-45 disabled:cursor-not-allowed font-semibold">
                             &larr; Prev
                         </button>
-                        <span id="pageIndicator" class="px-3 py-1 rounded-full bg-white/85 border border-slate-200/70 font-bold text-[#0f172a]">Halaman 1</span>
+                        <span id="pageIndicator" class="px-3 py-1 rounded-full bg-white border border-slate-200/70 font-bold text-[#0f172a]">Halaman 1</span>
                         <button id="nextBtn" onclick="nextPage()" class="group btn-pill-anim px-3.5 py-1.5 bg-[#14171f] text-white hover:bg-[#232836] disabled:opacity-45 disabled:cursor-not-allowed font-semibold flex items-center space-x-1">
                             <span>Next</span>
                             <span class="btn-arrow-icon">&rarr;</span>
@@ -433,7 +434,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block font-semibold text-[#0f172a] mb-1">Site</label>
-                        <select id="editSiteName" class="w-full bg-white/90 border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
+                        <select id="editSiteName" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
                             <option value="SSB">SSB</option>
                             <option value="KBB">KBB</option>
                             <option value="IWACO">IWACO</option>
@@ -442,7 +443,7 @@
                     </div>
                     <div>
                         <label class="block font-semibold text-[#0f172a] mb-1">Shift</label>
-                        <select id="editShift" class="w-full bg-white/90 border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
+                        <select id="editShift" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
                             <option value="Day">Day</option>
                             <option value="Night">Night</option>
                         </select>
@@ -452,11 +453,11 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block font-semibold text-[#0f172a] mb-1">Storage</label>
-                        <input type="text" id="editFuelStorage" class="w-full bg-white/90 border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
+                        <input type="text" id="editFuelStorage" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
                     </div>
                     <div>
                         <label class="block font-semibold text-[#0f172a] mb-1">Transaction</label>
-                        <select id="editReceiptIssued" class="w-full bg-white/90 border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
+                        <select id="editReceiptIssued" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
                             <option value="ISSUED">ISSUED</option>
                             <option value="RECEIPT">RECEIPT</option>
                             <option value="TRANSFER INTERN">TRANSFER INTERN</option>
@@ -468,39 +469,39 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block font-semibold text-[#0f172a] mb-1">No Unit</label>
-                        <input type="text" id="editNoUnit" class="w-full bg-white/90 border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
+                        <input type="text" id="editNoUnit" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
                     </div>
                     <div>
                         <label class="block font-semibold text-[#0f172a] mb-1">Keterangan Unit</label>
-                        <input type="text" id="editKeteranganUnit" placeholder="Khusus SSB..." class="w-full bg-white/90 border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
+                        <input type="text" id="editKeteranganUnit" placeholder="Khusus SSB..." class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block font-semibold text-[#0f172a] mb-1">Material Type</label>
-                        <input type="text" id="editMaterialType" class="w-full bg-white/90 border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
+                        <input type="text" id="editMaterialType" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
                     </div>
                     <div>
                         <label class="block font-semibold text-[#0f172a] mb-1">Jumlah (Liter)</label>
-                        <input type="number" step="any" id="editFuelAmount" class="w-full bg-white/90 border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
+                        <input type="number" step="any" id="editFuelAmount" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block font-semibold text-[#0f172a] mb-1">HM Unit</label>
-                        <input type="text" id="editHmFuelTruck" class="w-full bg-white/90 border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
+                        <input type="text" id="editHmFuelTruck" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
                     </div>
                     <div>
                         <label class="block font-semibold text-[#0f172a] mb-1">No Voucher</label>
-                        <input type="text" id="editNoVoucher" class="w-full bg-white/90 border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
+                        <input type="text" id="editNoVoucher" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
                     </div>
                 </div>
 
                 <div>
                     <label class="block font-semibold text-[#0f172a] mb-1">PIC Name</label>
-                    <input type="text" id="editPicName" class="w-full bg-white/90 border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
+                    <input type="text" id="editPicName" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
                 </div>
 
                 <div class="flex justify-end space-x-2 pt-3 border-t border-slate-200/80">
