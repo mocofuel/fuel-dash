@@ -21,7 +21,7 @@
     <header class="sticky top-3 z-30 w-full px-3 sm:px-6">
         <div class="w-full bg-white/95 rounded-full border border-white border-b-2 border-b-slate-900/15 shadow-md px-4 sm:px-6">
             <div class="flex items-center justify-between h-14 sm:h-16">
-                <!-- Tombol/Logo Kecil Sidebar + Brand -->
+                <!-- Tombol Menu Sidebar + Brand -->
                 <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
                     <button type="button" id="sidebarTriggerBtn" onclick="toggleSidebar()" title="Buka/Tutup Sidebar" class="btn-pill-anim h-9 px-3 flex items-center space-x-1.5 bg-[#14171f] hover:bg-[#232836] text-white text-xs font-bold flex-shrink-0 shadow-2xs">
                         <span class="w-4 h-4 rounded-full bg-white/95 flex items-center justify-center p-0.5 flex-shrink-0">
@@ -52,19 +52,11 @@
         </div>
     </header>
 
-    <!-- Area Deteksi Kursor di Sisi Kiri Layar untuk Memunculkan Sidebar -->
-    <div id="leftHoverZone" onmouseenter="handleLeftZoneEnter()" class="fixed top-0 left-0 w-3.5 h-screen z-30 cursor-pointer" title="Arahkan kursor untuk membuka sidebar"></div>
-
-    <!-- Tombol Logo Kecil Mengambang di Sisi Kiri Tengah (Alternatif Klik Cepat) -->
-    <button type="button" id="floatingSidebarLogo" onclick="toggleSidebar(true)" title="Klik untuk membuka Sidebar" class="fixed top-1/2 -translate-y-1/2 left-2 z-30 btn-pill-anim w-9 h-9 flex items-center justify-center bg-white/95 border border-slate-200/90 shadow-md p-1.5">
-        <img src="./logo.png" alt="Sidebar" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='logo.PNG';">
-    </button>
-
     <!-- Sidebar Backdrop -->
     <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/35 backdrop-blur-xs z-30 hidden"></div>
 
-    <!-- SIDEBAR (Tersembunyi Default, Muncul Saat Kursor ke Kiri atau Tombol Diklik) -->
-    <aside id="mainSidebar" onmouseenter="handleSidebarEnter()" onmouseleave="handleSidebarLeave()" class="fixed top-20 left-3 sm:left-5 z-40 w-64 sm:w-72 ice-shell p-4 flex flex-col justify-between h-[calc(100vh-6rem)] -translate-x-[120%] transition-transform duration-300 ease-out">
+    <!-- SIDEBAR (Tersembunyi Default, Hanya Muncul Saat Tombol Menu Diklik) -->
+    <aside id="mainSidebar" class="fixed top-20 left-3 sm:left-5 z-40 w-64 sm:w-72 ice-shell p-4 flex flex-col justify-between h-[calc(100vh-6rem)] -translate-x-[120%] transition-transform duration-300 ease-out">
         <div class="space-y-5 overflow-y-auto pr-0.5">
             <!-- Header Sidebar -->
             <div class="flex items-center justify-between px-1">
@@ -630,53 +622,31 @@
     <!-- JavaScript Logic Utama (Tidak Diubah) -->
     <script src="./script.js"></script>
 
-    <!-- UI Helper Sidebar Hover/Click, Mode Dark/Light, Monthly Stok, Top Unit Boros & Top Input User -->
+    <!-- UI Helper Klik Menu, Mode Dark/Light, Monthly Stok, Top Unit Boros & Top Input User -->
     <script>
         (function () {
             const MONTHLY_KEY = 'bni_fuel_monthly_stock_v1';
             const THEME_KEY = 'bni_fuel_theme_mode_v1';
-            let hideSidebarTimer = null;
             let isSidebarOpen = false;
 
             function setSidebarVisibility(open) {
                 const sidebar = document.getElementById('mainSidebar');
                 const backdrop = document.getElementById('sidebarBackdrop');
-                const floatingLogo = document.getElementById('floatingSidebarLogo');
                 if (!sidebar) return;
 
                 isSidebarOpen = Boolean(open);
                 if (isSidebarOpen) {
                     sidebar.classList.remove('-translate-x-[120%]');
                     if (backdrop) backdrop.classList.remove('hidden');
-                    if (floatingLogo) floatingLogo.classList.add('opacity-0', 'pointer-events-none');
                 } else {
                     sidebar.classList.add('-translate-x-[120%]');
                     if (backdrop) backdrop.classList.add('hidden');
-                    if (floatingLogo) floatingLogo.classList.remove('opacity-0', 'pointer-events-none');
                 }
             }
 
             window.toggleSidebar = function (forceState) {
-                clearTimeout(hideSidebarTimer);
                 const nextOpen = typeof forceState === 'boolean' ? forceState : !isSidebarOpen;
                 setSidebarVisibility(nextOpen);
-            };
-
-            window.handleLeftZoneEnter = function () {
-                clearTimeout(hideSidebarTimer);
-                setSidebarVisibility(true);
-            };
-
-            window.handleSidebarEnter = function () {
-                clearTimeout(hideSidebarTimer);
-                setSidebarVisibility(true);
-            };
-
-            window.handleSidebarLeave = function () {
-                clearTimeout(hideSidebarTimer);
-                hideSidebarTimer = setTimeout(function () {
-                    setSidebarVisibility(false);
-                }, 220);
             };
 
             window.switchSection = function (sectionName) {
@@ -928,13 +898,6 @@
                     const savedTheme = localStorage.getItem(THEME_KEY);
                     if (savedTheme === 'dark') applyTheme(true);
                 } catch (_) {}
-
-                document.addEventListener('mousemove', function (e) {
-                    if (e.clientX <= 12) {
-                        clearTimeout(hideSidebarTimer);
-                        setSidebarVisibility(true);
-                    }
-                });
 
                 const logsBody = document.getElementById('logsTableBody');
                 if (logsBody && typeof MutationObserver !== 'undefined') {
