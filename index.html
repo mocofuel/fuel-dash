@@ -14,23 +14,23 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --glass-bg: #dbe6f6;
-            --glass-border: rgba(255, 255, 255, 0.96);
-            --glass-line: rgba(15, 23, 42, 0.1);
+            --glass-bg: #e9eef5;
+            --glass-border: rgba(255, 255, 255, 0.95);
+            --glass-line: rgba(15, 23, 42, 0.08);
             --ink-primary: #0f172a;
-            --ink-secondary: #475569;
+            --ink-secondary: #5a677d;
             --pill-dark: #14171f;
             --pill-dark-hover: #232836;
-            --bold-blue: #0038ff;
-            --bold-red: #ff0000;
         }
 
-        /* Lapisan 1: Dasar Web Gradasi Biru & Merah Tegas */
+        /* Lapisan 1: Dasar Web Berwarna Gradient Pastel Tipis */
         body {
             font-family: 'Inter', sans-serif;
             background:
-                linear-gradient(155deg, #0038ff 0%, #1d4ed8 44%, #ffffff 49.5%, #ffffff 50.5%, #e11d48 56%, #ff0000 100%);
-            background-attachment: fixed;
+                radial-gradient(circle at 10% 10%, rgba(196, 181, 253, 0.36), transparent 45%),
+                radial-gradient(circle at 88% 15%, rgba(167, 243, 208, 0.34), transparent 44%),
+                radial-gradient(circle at 50% 95%, rgba(186, 230, 253, 0.3), transparent 50%),
+                var(--glass-bg);
             color: var(--ink-primary);
             overflow-x: hidden;
         }
@@ -45,62 +45,43 @@
 
         /* Lapisan 2: Bingkai / Wadah Sebelum Card Tetap Putih Normal */
         .ice-shell {
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.92);
             border: 1px solid var(--glass-border);
             box-shadow:
-                0 18px 34px -16px rgba(15, 23, 42, 0.24),
+                0 16px 32px -18px rgba(15, 23, 42, 0.14),
                 0 0 0 1px var(--glass-line),
                 inset 0 1px 0 rgba(255, 255, 255, 1);
             border-radius: 28px;
         }
 
-        /* Lapisan 3: Kartu-Kartu dengan Gradasi Biru & Merah Tegas + Garis Putih Tipis */
+        /* Lapisan 3: Kartu-Kartu dengan Gradient Pastel Tipis */
         .ice-card,
         .ice-card-gradient {
-            position: relative;
-            background:
-                linear-gradient(155deg, rgba(0, 56, 255, 0.86) 0%, rgba(29, 78, 216, 0.82) 45%, rgba(255, 255, 255, 0.94) 50%, rgba(225, 29, 72, 0.82) 55%, rgba(255, 0, 0, 0.88) 100%);
-            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            background: linear-gradient(105deg, rgba(233, 224, 255, 0.48) 0%, rgba(255, 255, 255, 0.95) 52%, rgba(209, 250, 229, 0.5) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.96);
             box-shadow:
-                0 12px 26px -14px rgba(15, 23, 42, 0.26),
+                0 10px 24px -14px rgba(15, 23, 42, 0.14),
                 0 0 0 1px var(--glass-line),
-                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+                inset 0 1px 0 rgba(255, 255, 255, 0.95);
             border-radius: 22px;
             transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
-        }
-
-        .ice-card > *,
-        .ice-card-gradient > * {
-            position: relative;
-            z-index: 1;
-        }
-
-        .ice-card::after,
-        .ice-card-gradient::after {
-            content: "";
-            position: absolute;
-            inset: 2px;
-            border-radius: 20px;
-            background: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.88) 50%, rgba(255, 255, 255, 0.72) 100%);
-            pointer-events: none;
-            z-index: 0;
         }
 
         .ice-card:hover,
         .ice-card-gradient:hover {
             transform: translateY(-3px);
             box-shadow:
-                0 18px 32px -14px rgba(15, 23, 42, 0.32),
-                0 0 0 1px rgba(29, 78, 216, 0.35),
+                0 16px 30px -14px rgba(15, 23, 42, 0.2),
+                0 0 0 1px rgba(109, 93, 252, 0.18),
                 inset 0 1px 0 rgba(255, 255, 255, 1);
         }
 
         .ice-pill-control {
-            background: linear-gradient(110deg, rgba(0, 56, 255, 0.16) 0%, rgba(255, 255, 255, 0.96) 50%, rgba(255, 0, 0, 0.16) 100%);
-            border: 1px solid rgba(15, 23, 42, 0.12);
+            background: linear-gradient(105deg, rgba(237, 233, 254, 0.45) 0%, rgba(255, 255, 255, 0.96) 55%, rgba(220, 252, 231, 0.45) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.95);
             box-shadow:
-                0 4px 12px -6px rgba(15, 23, 42, 0.16),
-                inset 0 1px 0 rgba(255, 255, 255, 0.95);
+                0 4px 12px -6px rgba(15, 23, 42, 0.12),
+                0 0 0 1px var(--glass-line);
             border-radius: 9999px;
         }
 
@@ -126,7 +107,7 @@
             background: linear-gradient(
                 115deg,
                 transparent 0%,
-                rgba(255, 255, 255, 0.28) 50%,
+                rgba(255, 255, 255, 0.26) 50%,
                 transparent 100%
             );
             transform: skewX(-20deg);
@@ -140,7 +121,7 @@
 
         .btn-pill-anim:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 20px -8px rgba(20, 23, 31, 0.4);
+            box-shadow: 0 10px 20px -8px rgba(20, 23, 31, 0.35);
         }
 
         .btn-pill-anim:active:not(:disabled) {
@@ -176,7 +157,7 @@
         }
         #logsTableBody button:hover {
             transform: translateY(-1.5px) scale(1.03);
-            box-shadow: 0 6px 14px -5px rgba(20, 23, 31, 0.28);
+            box-shadow: 0 6px 14px -5px rgba(20, 23, 31, 0.24);
         }
         #logsTableBody button:active {
             transform: scale(0.95);
@@ -187,7 +168,7 @@
 
     <!-- Top Floating Pill Header (Putih Bersih) -->
     <header class="sticky top-3 z-30 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-7xl mx-auto bg-white/95 rounded-full border border-white border-b-2 border-b-slate-900/15 shadow-lg px-4 sm:px-6">
+        <div class="max-w-7xl mx-auto bg-white/95 rounded-full border border-white border-b-2 border-b-slate-900/15 shadow-md px-4 sm:px-6">
             <div class="flex items-center justify-between h-14 sm:h-16">
                 <!-- Brand / Logo -->
                 <div class="flex items-center space-x-3 min-w-0">
@@ -197,7 +178,7 @@
                     <div class="h-5 w-px bg-slate-300/70 hidden sm:block"></div>
                     <div class="min-w-0">
                         <h1 class="text-xs sm:text-sm font-extrabold text-[#0f172a] tracking-tight truncate">Fuel Monitoring System</h1>
-                        <p class="text-[10px] sm:text-[11px] font-medium text-[#475569] truncate">PT Bima Nusa Internasional</p>
+                        <p class="text-[10px] sm:text-[11px] font-medium text-[#5a677d] truncate">PT Bima Nusa Internasional</p>
                     </div>
                 </div>
 
@@ -215,53 +196,53 @@
     <!-- Main Content Container -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
 
-        <!-- KPI Metrics Grid: Lapisan 2 Putih Bersih + Card Gradasi Biru & Merah Tegas -->
+        <!-- KPI Metrics Grid: Lapisan 2 Putih Bersih + Card Berwarna Gradient Tipis -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
             <!-- Kiri (7 Kolom): Lapisan 2 Putih Bersih -> Card Total Transaksi & Card Sisa Stok Fuel -->
             <div class="lg:col-span-7 ice-shell p-4 sm:p-5 flex flex-col justify-between gap-3.5">
                 <div class="flex items-center justify-between px-1">
-                    <span class="text-[11px] font-bold uppercase tracking-widest text-[#475569]">Ringkasan Operasional</span>
+                    <span class="text-[11px] font-bold uppercase tracking-widest text-[#5a677d]">Ringkasan Operasional</span>
                     <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-50 text-[#0f172a] border border-slate-200/80 text-xs font-bold">&#9670;</span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
-                    <!-- Card 1: Total Transaksi -->
+                    <!-- Card 1: Total Transaksi (Gradient Tipis) -->
                     <div class="sm:col-span-5 ice-card p-4 flex flex-col justify-between min-h-[116px]">
                         <div class="flex items-center justify-between">
-                            <p class="text-[11px] font-bold uppercase tracking-wide text-[#475569]">Total Transaksi</p>
-                            <span class="w-2 h-2 rounded-full bg-[#0038ff]"></span>
+                            <p class="text-[11px] font-bold uppercase tracking-wide text-[#5a677d]">Total Transaksi</p>
+                            <span class="w-2 h-2 rounded-full bg-[#14171f]"></span>
                         </div>
                         <div class="mt-3 flex items-end justify-between">
                             <p id="statCount" class="text-2xl sm:text-3xl font-extrabold text-[#0f172a] tabular-nums leading-none">0</p>
-                            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/95 text-[#14171f] border border-slate-200/80">LOG</span>
+                            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/85 text-[#14171f] border border-slate-200/70">LOG</span>
                         </div>
                     </div>
 
-                    <!-- Card 2: Sisa Stok Fuel + Animated Fuel Tank Widget -->
+                    <!-- Card 2: Sisa Stok Fuel + Animated Fuel Tank Widget (Gradient Tipis) -->
                     <div class="sm:col-span-7 ice-card-gradient p-4 flex items-center space-x-3.5 min-h-[116px]">
-                        <!-- Visual Tangki -->
-                        <div class="relative w-12 h-16 bg-white/95 border-2 border-slate-800/80 rounded-2xl overflow-hidden flex-shrink-0 flex flex-col justify-end shadow-inner">
+                        <!-- Visual Tangki (Cairan Lebih Soft) -->
+                        <div class="relative w-12 h-16 bg-white/90 border-2 border-slate-300/90 rounded-2xl overflow-hidden flex-shrink-0 flex flex-col justify-end shadow-inner">
                             <!-- Penanda Garis Level Tangki -->
-                            <div class="absolute inset-0 flex flex-col justify-between py-1.5 px-1 z-10 opacity-50 pointer-events-none">
-                                <div class="w-full h-px bg-slate-400"></div>
-                                <div class="w-full h-px bg-slate-400"></div>
-                                <div class="w-full h-px bg-slate-400"></div>
+                            <div class="absolute inset-0 flex flex-col justify-between py-1.5 px-1 z-10 opacity-55 pointer-events-none">
+                                <div class="w-full h-px bg-white"></div>
+                                <div class="w-full h-px bg-white"></div>
+                                <div class="w-full h-px bg-white"></div>
                             </div>
-                            <!-- Cairan Tangki Soft Sky/Blue dengan Animasi Wave -->
-                            <div id="tankFluid" class="w-[200%] bg-gradient-to-t from-sky-400/85 via-blue-300/80 to-cyan-200/80 wave-animation transition-all duration-700 ease-out relative" style="height: 0%;">
-                                <div class="absolute top-0 left-0 w-full h-1 bg-white shadow-2xs"></div>
+                            <!-- Cairan Soft Sky/Aqua/Lavender dengan Animasi Wave -->
+                            <div id="tankFluid" class="w-[200%] bg-gradient-to-t from-sky-300/85 via-cyan-200/85 to-indigo-200/80 wave-animation transition-all duration-700 ease-out relative" style="height: 0%;">
+                                <div class="absolute top-0 left-0 w-full h-1 bg-white/90 shadow-2xs"></div>
                             </div>
                         </div>
 
                         <!-- Informasi Sisa Stok -->
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center justify-between gap-2">
-                                <p class="text-[11px] font-bold text-[#475569] uppercase tracking-wider truncate">Sisa Stok fuel</p>
-                                <span class="w-2 h-2 rounded-full bg-[#ff0000] flex-shrink-0"></span>
+                                <p class="text-[11px] font-bold text-[#5a677d] uppercase tracking-wider truncate">Sisa Stok fuel</p>
+                                <span class="w-2 h-2 rounded-full bg-violet-400 flex-shrink-0"></span>
                             </div>
                             <p id="tankVolume" class="text-2xl sm:text-3xl font-extrabold text-[#0f172a] tabular-nums truncate mt-1">0 L</p>
-                            <p class="text-[10px] text-[#475569] truncate mt-0.5">Saldo tangki terhitung otomatis</p>
+                            <p class="text-[10px] text-[#5a677d] truncate mt-0.5">Saldo tangki terhitung otomatis</p>
                         </div>
                     </div>
                 </div>
@@ -272,23 +253,23 @@
                     <span id="statTxAmount">0 L</span>
                 </div>
 
-                <div class="ice-card px-3.5 py-2 flex items-center justify-between text-[11px] text-[#475569]">
-                    <span class="font-medium">PT Bima Nusa Internasional</span>
+                <div class="ice-card px-3.5 py-2 flex items-center justify-between text-[11px] text-[#5a677d]">
+                    <span>PT Bima Nusa Internasional</span>
                     <span class="font-bold text-[#0f172a]">HO Control</span>
                 </div>
             </div>
 
-            <!-- Kanan (5 Kolom): Lapisan 2 Putih Bersih -> Card Site Aktif Gradasi Biru & Merah Tegas -->
+            <!-- Kanan (5 Kolom): Lapisan 2 Putih Bersih -> Card Site Aktif Berwarna Gradient Tipis -->
             <div class="lg:col-span-5 ice-shell p-4 sm:p-5 flex flex-col justify-between">
                 <div class="ice-card p-5 h-full flex flex-col justify-between">
                     <div class="flex items-center justify-between">
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#475569]">Site Aktif</p>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#5a677d]">Site Aktif</p>
                         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#14171f] text-white">AREA</span>
                     </div>
                     <div class="my-4">
                         <p id="statActiveSite" class="text-2xl sm:text-3xl font-extrabold text-[#0f172a] tracking-tight truncate">ALL SITE</p>
                     </div>
-                    <div class="pt-3 border-t border-slate-300/60 flex items-center justify-between text-[11px] text-[#475569]">
+                    <div class="pt-3 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-[#5a677d]">
                         <span>Filter Lokasi</span>
                         <span class="font-bold text-[#0f172a]">&bull; Aktif</span>
                     </div>
@@ -305,16 +286,16 @@
                 <!-- Date Filter -->
                 <div class="ice-pill-control flex items-center space-x-1.5 px-3 py-1.5">
                     <span class="text-xs font-bold text-[#0f172a]">Tanggal:</span>
-                    <input type="date" id="startDate" class="bg-transparent text-xs font-medium text-slate-800 outline-none tabular-nums">
-                    <span class="text-xs text-slate-500">s/d</span>
-                    <input type="date" id="endDate" class="bg-transparent text-xs font-medium text-slate-800 outline-none tabular-nums">
-                    <button onclick="resetDateFilter()" title="Reset Tanggal" class="btn-pill-anim w-5 h-5 flex items-center justify-center text-xs text-slate-500 hover:text-red-600 hover:bg-red-50 font-bold">✕</button>
+                    <input type="date" id="startDate" class="bg-transparent text-xs font-medium text-slate-700 outline-none tabular-nums">
+                    <span class="text-xs text-slate-400">s/d</span>
+                    <input type="date" id="endDate" class="bg-transparent text-xs font-medium text-slate-700 outline-none tabular-nums">
+                    <button onclick="resetDateFilter()" title="Reset Tanggal" class="btn-pill-anim w-5 h-5 flex items-center justify-center text-xs text-slate-400 hover:text-red-600 hover:bg-red-50 font-bold">✕</button>
                 </div>
 
                 <!-- Site Filter -->
                 <div class="ice-pill-control flex items-center space-x-1.5 px-3 py-1.5">
                     <label for="filterSite" class="text-xs font-bold text-[#0f172a]">Site:</label>
-                    <select id="filterSite" class="bg-transparent text-xs font-semibold text-slate-800 outline-none cursor-pointer pr-1">
+                    <select id="filterSite" class="bg-transparent text-xs font-semibold text-slate-700 outline-none cursor-pointer pr-1">
                         <option value="ALL">All Site</option>
                         <option value="SSB">SSB</option>
                         <option value="KBB">KBB</option>
@@ -326,7 +307,7 @@
                 <!-- Shift Filter -->
                 <div class="ice-pill-control flex items-center space-x-1.5 px-3 py-1.5">
                     <label for="filterShift" class="text-xs font-bold text-[#0f172a]">Shift:</label>
-                    <select id="filterShift" class="bg-transparent text-xs font-semibold text-slate-800 outline-none cursor-pointer pr-1">
+                    <select id="filterShift" class="bg-transparent text-xs font-semibold text-slate-700 outline-none cursor-pointer pr-1">
                         <option value="ALL">All Shift</option>
                         <option value="Day">Day</option>
                         <option value="Night">Night</option>
@@ -336,7 +317,7 @@
                 <!-- TX Filter -->
                 <div class="ice-pill-control flex items-center space-x-1.5 px-3 py-1.5">
                     <label for="filterTx" class="text-xs font-bold text-[#0f172a]">Transaction:</label>
-                    <select id="filterTx" class="bg-transparent text-xs font-semibold text-slate-800 outline-none cursor-pointer pr-1">
+                    <select id="filterTx" class="bg-transparent text-xs font-semibold text-slate-700 outline-none cursor-pointer pr-1">
                         <option value="ALL">All Trx</option>
                         <option value="ISSUED">Issued</option>
                         <option value="RECEIPT">Receipt</option>
@@ -348,7 +329,7 @@
 
             <!-- Download Button (Dark Pill Animasi) -->
             <button onclick="exportToExcel()" title="Download Excel" class="group btn-pill-anim px-4 py-2 text-xs font-bold text-white bg-[#14171f] hover:bg-[#232836] flex items-center space-x-2 shadow-sm">
-                <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 text-sky-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                 </svg>
                 <span>Export Excel</span>
@@ -356,20 +337,20 @@
             </button>
         </section>
 
-        <!-- Table Data Section: Lapisan 2 Putih Bersih + Panel Tabel Gradasi Biru & Merah Tegas -->
+        <!-- Table Data Section: Lapisan 2 Putih Bersih + Panel Tabel Berwarna Gradient Tipis -->
         <section class="ice-shell p-2 sm:p-3 overflow-hidden">
-            <div class="rounded-[22px] overflow-hidden border border-white/95 shadow-xs bg-white">
-                <div class="px-5 py-3.5 border-b border-slate-200/80 flex flex-wrap justify-between items-center gap-2 bg-gradient-to-r from-[#0038ff]/20 via-white to-[#ff0000]/20">
+            <div class="bg-gradient-to-r from-[#ede9fe]/48 via-white/95 to-[#dcfce7]/48 rounded-[22px] overflow-hidden border border-white/95 shadow-xs">
+                <div class="px-5 py-3.5 border-b border-slate-200/75 flex flex-wrap justify-between items-center gap-2 bg-white/80">
                     <div class="flex items-center space-x-2.5">
                         <span class="w-2.5 h-2.5 rounded-full bg-[#14171f]"></span>
                         <h2 class="text-xs font-extrabold text-[#0f172a] uppercase tracking-wider">Riwayat Transaksi</h2>
                     </div>
-                    <span class="text-[11px] font-semibold px-3 py-1 rounded-full bg-white text-[#475569] border border-slate-200/80">HO Monitoring Control</span>
+                    <span class="text-[11px] font-semibold px-3 py-1 rounded-full bg-white text-[#5a677d] border border-slate-200/70">HO Monitoring Control</span>
                 </div>
 
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs tabular-nums">
-                        <thead class="bg-gradient-to-r from-[#0038ff]/22 via-white to-[#ff0000]/22 border-b border-slate-200/90 text-[#0f172a] font-bold">
+                        <thead class="bg-gradient-to-r from-[#ede9fe]/55 via-white/95 to-[#dcfce7]/55 border-b border-slate-200/80 text-[#0f172a] font-bold">
                             <tr>
                                 <th class="p-3 whitespace-nowrap">Waktu Input</th>
                                 <th class="p-3 whitespace-nowrap">Site</th>
@@ -387,7 +368,7 @@
                                 <th class="p-3 text-center whitespace-nowrap">Action</th>
                             </tr>
                         </thead>
-                        <tbody id="logsTableBody" class="divide-y divide-slate-200/70 text-slate-700 bg-white">
+                        <tbody id="logsTableBody" class="divide-y divide-slate-200/60 text-slate-700 bg-white/90">
                             <tr>
                                 <td colspan="14" class="p-8 text-center text-slate-400">Memuat data transaksi...</td>
                             </tr>
@@ -396,7 +377,7 @@
                 </div>
 
                 <!-- Footer Pagination Bar -->
-                <div class="px-5 py-3.5 border-t border-slate-200/80 bg-gradient-to-r from-[#0038ff]/18 via-white to-[#ff0000]/18 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#475569]">
+                <div class="px-5 py-3.5 border-t border-slate-200/75 bg-gradient-to-r from-[#ede9fe]/45 via-white/90 to-[#dcfce7]/45 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#5a677d]">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="font-medium">Tampilkan</span>
                         <select id="rowsPerPageSelect" onchange="changeRowsPerPage()" class="ice-pill-control text-xs font-bold text-[#0f172a] px-3 py-1 outline-none cursor-pointer">
@@ -412,7 +393,7 @@
                         <button id="prevBtn" onclick="prevPage()" class="btn-pill-anim px-3.5 py-1.5 bg-white border border-slate-200 text-[#0f172a] hover:bg-[#14171f] hover:text-white disabled:opacity-45 disabled:cursor-not-allowed font-semibold">
                             &larr; Prev
                         </button>
-                        <span id="pageIndicator" class="px-3 py-1 rounded-full bg-white border border-slate-200/80 font-bold text-[#0f172a]">Halaman 1</span>
+                        <span id="pageIndicator" class="px-3 py-1 rounded-full bg-white border border-slate-200/70 font-bold text-[#0f172a]">Halaman 1</span>
                         <button id="nextBtn" onclick="nextPage()" class="group btn-pill-anim px-3.5 py-1.5 bg-[#14171f] text-white hover:bg-[#232836] disabled:opacity-45 disabled:cursor-not-allowed font-semibold flex items-center space-x-1">
                             <span>Next</span>
                             <span class="btn-arrow-icon">&rarr;</span>
@@ -424,17 +405,17 @@
     </main>
 
     <!-- Evidence Modal -->
-    <div id="imageModal" class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div id="imageModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="ice-shell max-w-2xl w-full p-5 sm:p-6 relative shadow-2xl">
             <button onclick="closeModal()" class="btn-pill-anim absolute top-4 right-4 w-8 h-8 flex items-center justify-center bg-white border border-slate-200 text-slate-500 hover:text-red-600 font-bold">✕</button>
             <h3 class="text-xs font-extrabold text-[#0f172a] uppercase tracking-wider mb-4 pb-2.5 border-b border-slate-200/80">Evidence Transaksi</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="ice-card p-3">
-                    <p class="text-xs font-semibold text-[#475569] mb-2">Evidence HM Unit</p>
+                    <p class="text-xs font-semibold text-[#5a677d] mb-2">Evidence HM Unit</p>
                     <img id="modalImgHM" src="" class="w-full h-56 object-cover rounded-xl border border-slate-200 bg-slate-50" alt="Foto HM">
                 </div>
                 <div class="ice-card p-3">
-                    <p class="text-xs font-semibold text-[#475569] mb-2">Evidence Liter</p>
+                    <p class="text-xs font-semibold text-[#5a677d] mb-2">Evidence Liter</p>
                     <img id="modalImgLiter" src="" class="w-full h-56 object-cover rounded-xl border border-slate-200 bg-slate-50" alt="Foto Liter">
                 </div>
             </div>
@@ -442,7 +423,7 @@
     </div>
 
     <!-- Edit Modal (CRUD Update) -->
-    <div id="editModal" class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div id="editModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="ice-shell max-w-lg w-full p-6 relative shadow-2xl max-h-[90vh] overflow-y-auto">
             <button onclick="closeEditModal()" class="btn-pill-anim absolute top-4 right-4 w-8 h-8 flex items-center justify-center bg-white border border-slate-200 text-slate-500 hover:text-red-600 font-bold">✕</button>
             <h3 class="text-sm font-extrabold text-[#0f172a] uppercase tracking-wider mb-4 pb-2.5 border-b border-slate-200/80">Edit Data Transaksi</h3>
