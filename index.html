@@ -14,7 +14,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --glass-bg: #e9eef5;
+            --glass-bg: #eef2f8;
             --glass-border: rgba(255, 255, 255, 0.95);
             --glass-line: rgba(15, 23, 42, 0.08);
             --ink-primary: #0f172a;
@@ -23,13 +23,13 @@
             --pill-dark-hover: #232836;
         }
 
-        /* Lapisan 1: Dasar Web Berwarna Gradient Pastel Tipis */
+        /* Lapisan 1: Dasar Web Berwarna Gradient Pastel Biru & Merah Tipis */
         body {
             font-family: 'Inter', sans-serif;
             background:
-                radial-gradient(circle at 10% 10%, rgba(196, 181, 253, 0.36), transparent 45%),
-                radial-gradient(circle at 88% 15%, rgba(167, 243, 208, 0.34), transparent 44%),
-                radial-gradient(circle at 50% 95%, rgba(186, 230, 253, 0.3), transparent 50%),
+                radial-gradient(circle at 10% 12%, rgba(255, 196, 212, 0.42), transparent 46%),
+                radial-gradient(circle at 88% 16%, rgba(165, 216, 255, 0.42), transparent 46%),
+                radial-gradient(circle at 50% 94%, rgba(254, 205, 211, 0.28), transparent 52%),
                 var(--glass-bg);
             color: var(--ink-primary);
             overflow-x: hidden;
@@ -45,7 +45,7 @@
 
         /* Lapisan 2: Bingkai / Wadah Sebelum Card Tetap Putih Normal */
         .ice-shell {
-            background: rgba(255, 255, 255, 0.92);
+            background: rgba(255, 255, 255, 0.93);
             border: 1px solid var(--glass-border);
             box-shadow:
                 0 16px 32px -18px rgba(15, 23, 42, 0.14),
@@ -54,10 +54,10 @@
             border-radius: 28px;
         }
 
-        /* Lapisan 3: Kartu-Kartu dengan Gradient Pastel Tipis */
+        /* Lapisan 3: Kartu-Kartu dengan Gradient Pastel Biru & Merah Tipis */
         .ice-card,
         .ice-card-gradient {
-            background: linear-gradient(105deg, rgba(233, 224, 255, 0.48) 0%, rgba(255, 255, 255, 0.95) 52%, rgba(209, 250, 229, 0.5) 100%);
+            background: linear-gradient(105deg, rgba(255, 214, 224, 0.52) 0%, rgba(255, 255, 255, 0.96) 52%, rgba(191, 229, 255, 0.54) 100%);
             border: 1px solid rgba(255, 255, 255, 0.96);
             box-shadow:
                 0 10px 24px -14px rgba(15, 23, 42, 0.14),
@@ -72,12 +72,12 @@
             transform: translateY(-3px);
             box-shadow:
                 0 16px 30px -14px rgba(15, 23, 42, 0.2),
-                0 0 0 1px rgba(109, 93, 252, 0.18),
+                0 0 0 1px rgba(147, 197, 253, 0.35),
                 inset 0 1px 0 rgba(255, 255, 255, 1);
         }
 
         .ice-pill-control {
-            background: linear-gradient(105deg, rgba(237, 233, 254, 0.45) 0%, rgba(255, 255, 255, 0.96) 55%, rgba(220, 252, 231, 0.45) 100%);
+            background: linear-gradient(105deg, rgba(255, 214, 224, 0.45) 0%, rgba(255, 255, 255, 0.97) 55%, rgba(191, 229, 255, 0.48) 100%);
             border: 1px solid rgba(255, 255, 255, 0.95);
             box-shadow:
                 0 4px 12px -6px rgba(15, 23, 42, 0.12),
@@ -196,7 +196,7 @@
     <!-- Main Content Container -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
 
-        <!-- KPI Metrics Grid: Lapisan 2 Putih Bersih + Card Berwarna Gradient Tipis -->
+        <!-- KPI Metrics Grid: Lapisan 2 Putih Bersih + Card Berwarna Gradient Pastel Biru & Merah Tipis -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
             <!-- Kiri (7 Kolom): Lapisan 2 Putih Bersih -> Card Total Transaksi & Card Sisa Stok Fuel -->
@@ -207,7 +207,7 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
-                    <!-- Card 1: Total Transaksi (Gradient Tipis) -->
+                    <!-- Card 1: Total Transaksi (Gradient Pastel Biru & Merah Tipis) -->
                     <div class="sm:col-span-5 ice-card p-4 flex flex-col justify-between min-h-[116px]">
                         <div class="flex items-center justify-between">
                             <p class="text-[11px] font-bold uppercase tracking-wide text-[#5a677d]">Total Transaksi</p>
@@ -219,7 +219,7 @@
                         </div>
                     </div>
 
-                    <!-- Card 2: Sisa Stok Fuel + Animated Fuel Tank Widget (Gradient Tipis) -->
+                    <!-- Card 2: Sisa Stok Fuel + Animated Fuel Tank Widget (Gradient Pastel Biru & Merah Tipis) -->
                     <div class="sm:col-span-7 ice-card-gradient p-4 flex items-center space-x-3.5 min-h-[116px]">
                         <!-- Visual Tangki (Cairan Lebih Soft) -->
                         <div class="relative w-12 h-16 bg-white/90 border-2 border-slate-300/90 rounded-2xl overflow-hidden flex-shrink-0 flex flex-col justify-end shadow-inner">
@@ -229,8 +229,8 @@
                                 <div class="w-full h-px bg-white"></div>
                                 <div class="w-full h-px bg-white"></div>
                             </div>
-                            <!-- Cairan Soft Sky/Aqua/Lavender dengan Animasi Wave -->
-                            <div id="tankFluid" class="w-[200%] bg-gradient-to-t from-sky-300/85 via-cyan-200/85 to-indigo-200/80 wave-animation transition-all duration-700 ease-out relative" style="height: 0%;">
+                            <!-- Cairan Soft Sky/Rose/Ice-Blue dengan Animasi Wave -->
+                            <div id="tankFluid" class="w-[200%] bg-gradient-to-t from-sky-300/85 via-sky-200/85 to-rose-200/80 wave-animation transition-all duration-700 ease-out relative" style="height: 0%;">
                                 <div class="absolute top-0 left-0 w-full h-1 bg-white/90 shadow-2xs"></div>
                             </div>
                         </div>
@@ -239,7 +239,7 @@
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center justify-between gap-2">
                                 <p class="text-[11px] font-bold text-[#5a677d] uppercase tracking-wider truncate">Sisa Stok fuel</p>
-                                <span class="w-2 h-2 rounded-full bg-violet-400 flex-shrink-0"></span>
+                                <span class="w-2 h-2 rounded-full bg-rose-300 flex-shrink-0"></span>
                             </div>
                             <p id="tankVolume" class="text-2xl sm:text-3xl font-extrabold text-[#0f172a] tabular-nums truncate mt-1">0 L</p>
                             <p class="text-[10px] text-[#5a677d] truncate mt-0.5">Saldo tangki terhitung otomatis</p>
@@ -259,7 +259,7 @@
                 </div>
             </div>
 
-            <!-- Kanan (5 Kolom): Lapisan 2 Putih Bersih -> Card Site Aktif Berwarna Gradient Tipis -->
+            <!-- Kanan (5 Kolom): Lapisan 2 Putih Bersih -> Card Site Aktif Berwarna Gradient Pastel Biru & Merah Tipis -->
             <div class="lg:col-span-5 ice-shell p-4 sm:p-5 flex flex-col justify-between">
                 <div class="ice-card p-5 h-full flex flex-col justify-between">
                     <div class="flex items-center justify-between">
@@ -337,9 +337,9 @@
             </button>
         </section>
 
-        <!-- Table Data Section: Lapisan 2 Putih Bersih + Panel Tabel Berwarna Gradient Tipis -->
+        <!-- Table Data Section: Lapisan 2 Putih Bersih + Panel Tabel Berwarna Gradient Pastel Biru & Merah Tipis -->
         <section class="ice-shell p-2 sm:p-3 overflow-hidden">
-            <div class="bg-gradient-to-r from-[#ede9fe]/48 via-white/95 to-[#dcfce7]/48 rounded-[22px] overflow-hidden border border-white/95 shadow-xs">
+            <div class="bg-gradient-to-r from-[#ffe4e6]/52 via-white/95 to-[#e0f2fe]/55 rounded-[22px] overflow-hidden border border-white/95 shadow-xs">
                 <div class="px-5 py-3.5 border-b border-slate-200/75 flex flex-wrap justify-between items-center gap-2 bg-white/80">
                     <div class="flex items-center space-x-2.5">
                         <span class="w-2.5 h-2.5 rounded-full bg-[#14171f]"></span>
@@ -350,7 +350,7 @@
 
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs tabular-nums">
-                        <thead class="bg-gradient-to-r from-[#ede9fe]/55 via-white/95 to-[#dcfce7]/55 border-b border-slate-200/80 text-[#0f172a] font-bold">
+                        <thead class="bg-gradient-to-r from-[#ffe4e6]/60 via-white/95 to-[#e0f2fe]/60 border-b border-slate-200/80 text-[#0f172a] font-bold">
                             <tr>
                                 <th class="p-3 whitespace-nowrap">Waktu Input</th>
                                 <th class="p-3 whitespace-nowrap">Site</th>
@@ -377,7 +377,7 @@
                 </div>
 
                 <!-- Footer Pagination Bar -->
-                <div class="px-5 py-3.5 border-t border-slate-200/75 bg-gradient-to-r from-[#ede9fe]/45 via-white/90 to-[#dcfce7]/45 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#5a677d]">
+                <div class="px-5 py-3.5 border-t border-slate-200/75 bg-gradient-to-r from-[#ffe4e6]/45 via-white/90 to-[#e0f2fe]/48 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#5a677d]">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="font-medium">Tampilkan</span>
                         <select id="rowsPerPageSelect" onchange="changeRowsPerPage()" class="ice-pill-control text-xs font-bold text-[#0f172a] px-3 py-1 outline-none cursor-pointer">
