@@ -627,77 +627,62 @@
         (function () {
             const MONTHLY_KEY = 'bni_fuel_monthly_stock_v1';
             const THEME_KEY = 'bni_fuel_theme_mode_v1';
+            const SECTION_LABELS = {
+                dashboard: 'Dashboard',
+                monthly: 'Input Monthly stok',
+                topunit: 'Top Unit boros',
+                topuser: 'Top input user'
+            };
+
             let isSidebarOpen = false;
+            const byId = (id) => document.getElementById(id);
 
-            function setSidebarVisibility(open) {
-                const sidebar = document.getElementById('mainSidebar');
-                const backdrop = document.getElementById('sidebarBackdrop');
-                if (!sidebar) return;
-
-                isSidebarOpen = Boolean(open);
-                if (isSidebarOpen) {
-                    sidebar.classList.remove('-translate-x-[120%]');
-                    if (backdrop) backdrop.classList.remove('hidden');
-                } else {
-                    sidebar.classList.add('-translate-x-[120%]');
-                    if (backdrop) backdrop.classList.add('hidden');
+            function readStorage(key, fallback) {
+                try {
+                    const raw = localStorage.getItem(key);
+                    return raw !== null ? raw : fallback;
+                } catch (_) {
+                    return fallback;
                 }
             }
 
+            function writeStorage(key, value) {
+                try {
+                    localStorage.setItem(key, value);
+                } catch (_) {}
+            }
+
+            function setSidebarVisibility(open) {
+                isSidebarOpen = Boolean(open);
+                byId('mainSidebar')?.classList.toggle('-translate-x-[120%]', !isSidebarOpen);
+                byId('sidebarBackdrop')?.classList.toggle('hidden', !isSidebarOpen);
+            }
+
             window.toggleSidebar = function (forceState) {
-                const nextOpen = typeof forceState === 'boolean' ? forceState : !isSidebarOpen;
-                setSidebarVisibility(nextOpen);
+                setSidebarVisibility(typeof forceState === 'boolean' ? forceState : !isSidebarOpen);
             };
 
             window.switchSection = function (sectionName) {
-                const views = {
-                    dashboard: document.getElementById('view-dashboard'),
-                    monthly: document.getElementById('view-monthly'),
-                    topunit: document.getElementById('view-topunit'),
-                    topuser: document.getElementById('view-topuser')
-                };
-                const navs = {
-                    dashboard: document.getElementById('nav-dashboard'),
-                    monthly: document.getElementById('nav-monthly'),
-                    topunit: document.getElementById('nav-topunit'),
-                    topuser: document.getElementById('nav-topuser')
-                };
-                const badge = document.getElementById('currentViewBadge');
-                const labels = {
-                    dashboard: 'Dashboard',
-                    monthly: 'Input Monthly stok',
-                    topunit: 'Top Unit boros',
-                    topuser: 'Top input user'
-                };
-
-                Object.keys(views).forEach((key) => {
-                    if (views[key]) {
-                        views[key].classList.toggle('hidden', key !== sectionName);
-                    }
-                    if (navs[key]) {
-                        navs[key].classList.toggle('is-active', key === sectionName);
-                    }
+                const target = SECTION_LABELS[sectionName] ? sectionName : 'dashboard';
+                Object.keys(SECTION_LABELS).forEach((key) => {
+                    byId(`view-${key}`)?.classList.toggle('hidden', key !== target);
+                    byId(`nav-${key}`)?.classList.toggle('is-active', key === target);
                 });
 
-                if (badge && labels[sectionName]) {
-                    badge.textContent = labels[sectionName];
-                }
+                const badge = byId('currentViewBadge');
+                if (badge) badge.textContent = SECTION_LABELS[target];
 
-                if (sectionName === 'topunit') {
-                    window.refreshTopUnits();
-                } else if (sectionName === 'topuser') {
-                    window.refreshTopUsers();
-                } else if (sectionName === 'monthly') {
-                    renderMonthlyStockList();
-                }
+                if (target === 'topunit') window.refreshTopUnits();
+                else if (target === 'topuser') window.refreshTopUsers();
+                else if (target === 'monthly') renderMonthlyStockList();
 
                 setSidebarVisibility(false);
             };
 
             function applyTheme(isDark) {
                 document.body.classList.toggle('dark-mode', isDark);
-                const label = document.getElementById('themeLabel');
-                const icon = document.getElementById('themeIcon');
+                const label = byId('themeLabel');
+                const icon = byId('themeIcon');
                 if (label) label.textContent = isDark ? 'Mode: Dark' : 'Mode: Light';
                 if (icon) icon.innerHTML = isDark ? '&#9728;' : '&#9790;';
             }
@@ -705,37 +690,32 @@
             window.toggleDarkMode = function () {
                 const nextDark = !document.body.classList.contains('dark-mode');
                 applyTheme(nextDark);
-                try {
-                    localStorage.setItem(THEME_KEY, nextDark ? 'dark' : 'light');
-                } catch (_) {}
+                writeStorage(THEME_KEY, nextDark ? 'dark' : 'light');
             };
 
             window.handleLogoutAction = function () {
-                const statusEl = document.getElementById('sidebarSessionInfo');
-                if (statusEl) {
-                    statusEl.textContent = 'Menunggu setup Auth per site';
-                }
+                const statusEl = byId('sidebarSessionInfo');
+                if (statusEl) statusEl.textContent = 'Menunggu setup Auth per site';
                 alert('Tombol Log Out siap digunakan. Akan terhubung otomatis begitu sistem login akun per site & HO (Supabase Auth) diaktifkan.');
             };
 
             function getMonthlyItems() {
+                const raw = readStorage(MONTHLY_KEY, '');
+                if (!raw) return [];
                 try {
-                    const raw = localStorage.getItem(MONTHLY_KEY);
-                    return raw ? JSON.parse(raw) : [];
+                    return JSON.parse(raw);
                 } catch (_) {
                     return [];
                 }
             }
 
             function saveMonthlyItems(items) {
-                try {
-                    localStorage.setItem(MONTHLY_KEY, JSON.stringify(items));
-                } catch (_) {}
+                writeStorage(MONTHLY_KEY, JSON.stringify(items));
             }
 
             function renderMonthlyStockList() {
-                const tbody = document.getElementById('monthlyTableBody');
-                const badge = document.getElementById('monthlyCountBadge');
+                const tbody = byId('monthlyTableBody');
+                const badge = byId('monthlyCountBadge');
                 if (!tbody) return;
 
                 const items = getMonthlyItems();
@@ -760,17 +740,16 @@
             }
 
             window.deleteMonthlyItem = function (index) {
-                const items = getMonthlyItems().filter((_, idx) => idx !== index);
-                saveMonthlyItems(items);
+                saveMonthlyItems(getMonthlyItems().filter((_, idx) => idx !== index));
                 renderMonthlyStockList();
             };
 
             window.handleMonthlyStockSubmit = function (event) {
                 event.preventDefault();
-                const period = document.getElementById('monthlyPeriod')?.value || '';
-                const site = document.getElementById('monthlySite')?.value || '';
-                const storage = (document.getElementById('monthlyStorage')?.value || '').trim();
-                const volume = parseFloat(document.getElementById('monthlyVolume')?.value || '0');
+                const period = byId('monthlyPeriod')?.value || '';
+                const site = byId('monthlySite')?.value || '';
+                const storage = (byId('monthlyStorage')?.value || '').trim();
+                const volume = parseFloat(byId('monthlyVolume')?.value || '0');
 
                 if (!period || !site || !storage || isNaN(volume)) return;
 
@@ -779,7 +758,7 @@
                 saveMonthlyItems(items);
                 renderMonthlyStockList();
 
-                const note = document.getElementById('monthlyStatusNote');
+                const note = byId('monthlyStatusNote');
                 if (note) {
                     note.textContent = `Tersimpan: ${site} (${storage}) periode ${period} sebesar ${volume.toLocaleString('id-ID')} L.`;
                 }
@@ -794,29 +773,40 @@
             }
 
             function collectRowsFromLogsTable() {
-                const tbody = document.getElementById('logsTableBody');
+                const tbody = byId('logsTableBody');
                 if (!tbody) return [];
 
-                const rows = Array.from(tbody.querySelectorAll('tr'));
-                const parsed = [];
-
-                rows.forEach((tr) => {
+                return Array.from(tbody.querySelectorAll('tr')).reduce((acc, tr) => {
                     const cells = tr.querySelectorAll('td');
-                    if (cells.length < 12) return;
-                    parsed.push({
-                        site: (cells[1]?.textContent || '').trim() || '-',
-                        txType: (cells[4]?.textContent || '').trim().toUpperCase(),
-                        noUnit: (cells[5]?.textContent || '').trim(),
-                        liter: parseLiterNumber(cells[8]?.textContent || '0'),
-                        pic: (cells[11]?.textContent || '').trim()
-                    });
-                });
+                    if (cells.length >= 12) {
+                        acc.push({
+                            site: (cells[1]?.textContent || '').trim() || '-',
+                            txType: (cells[4]?.textContent || '').trim().toUpperCase(),
+                            noUnit: (cells[5]?.textContent || '').trim(),
+                            liter: parseLiterNumber(cells[8]?.textContent || '0'),
+                            pic: (cells[11]?.textContent || '').trim()
+                        });
+                    }
+                    return acc;
+                }, []);
+            }
 
-                return parsed;
+            function buildRanking(rows, getGroup, compareFn) {
+                const map = new Map();
+                rows.forEach((row) => {
+                    const group = getGroup(row);
+                    if (!group) return;
+                    const key = `${group.label}__${row.site}`;
+                    const prev = map.get(key) || { label: group.label, site: row.site, count: 0, totalLiter: 0 };
+                    prev.count += 1;
+                    prev.totalLiter += row.liter;
+                    map.set(key, prev);
+                });
+                return Array.from(map.values()).sort(compareFn).slice(0, 10);
             }
 
             window.refreshTopUnits = function () {
-                const targetBody = document.getElementById('topUnitTableBody');
+                const targetBody = byId('topUnitTableBody');
                 if (!targetBody) return;
 
                 const parsed = collectRowsFromLogsTable();
@@ -828,19 +818,11 @@
                     return;
                 }
 
-                const map = new Map();
-                sourceRows.forEach((row) => {
-                    if (!row.noUnit || row.noUnit === '-') return;
-                    const key = `${row.noUnit}__${row.site}`;
-                    const prev = map.get(key) || { noUnit: row.noUnit, site: row.site, count: 0, totalLiter: 0 };
-                    prev.count += 1;
-                    prev.totalLiter += row.liter;
-                    map.set(key, prev);
-                });
-
-                const ranked = Array.from(map.values())
-                    .sort((a, b) => b.totalLiter - a.totalLiter)
-                    .slice(0, 10);
+                const ranked = buildRanking(
+                    sourceRows,
+                    (row) => (row.noUnit && row.noUnit !== '-' ? { label: row.noUnit } : null),
+                    (a, b) => b.totalLiter - a.totalLiter
+                );
 
                 if (!ranked.length) {
                     targetBody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data nomor unit pada transaksi.</td></tr>';
@@ -850,7 +832,7 @@
                 targetBody.innerHTML = ranked.map((unit, i) => `
                     <tr>
                         <td class="p-3 font-extrabold">#${i + 1}</td>
-                        <td class="p-3 font-bold">${unit.noUnit}</td>
+                        <td class="p-3 font-bold">${unit.label}</td>
                         <td class="p-3">${unit.site}</td>
                         <td class="p-3">${unit.count}x</td>
                         <td class="p-3 font-extrabold text-[#0f172a]">${unit.totalLiter.toLocaleString('id-ID')} L</td>
@@ -859,7 +841,7 @@
             };
 
             window.refreshTopUsers = function () {
-                const targetBody = document.getElementById('topUserTableBody');
+                const targetBody = byId('topUserTableBody');
                 if (!targetBody) return;
 
                 const parsed = collectRowsFromLogsTable();
@@ -868,24 +850,16 @@
                     return;
                 }
 
-                const map = new Map();
-                parsed.forEach((row) => {
-                    const picName = row.pic && row.pic !== '-' ? row.pic : 'Tanpa PIC';
-                    const key = `${picName}__${row.site}`;
-                    const prev = map.get(key) || { pic: picName, site: row.site, count: 0, totalLiter: 0 };
-                    prev.count += 1;
-                    prev.totalLiter += row.liter;
-                    map.set(key, prev);
-                });
-
-                const ranked = Array.from(map.values())
-                    .sort((a, b) => b.count - a.count || b.totalLiter - a.totalLiter)
-                    .slice(0, 10);
+                const ranked = buildRanking(
+                    parsed,
+                    (row) => ({ label: row.pic && row.pic !== '-' ? row.pic : 'Tanpa PIC' }),
+                    (a, b) => b.count - a.count || b.totalLiter - a.totalLiter
+                );
 
                 targetBody.innerHTML = ranked.map((user, i) => `
                     <tr>
                         <td class="p-3 font-extrabold">#${i + 1}</td>
-                        <td class="p-3 font-bold">${user.pic}</td>
+                        <td class="p-3 font-bold">${user.label}</td>
                         <td class="p-3">${user.site}</td>
                         <td class="p-3 font-extrabold text-[#0f172a]">${user.count} input</td>
                         <td class="p-3 font-semibold">${user.totalLiter.toLocaleString('id-ID')} L</td>
@@ -894,24 +868,16 @@
             };
 
             document.addEventListener('DOMContentLoaded', function () {
-                try {
-                    const savedTheme = localStorage.getItem(THEME_KEY);
-                    if (savedTheme === 'dark') applyTheme(true);
-                } catch (_) {}
+                if (readStorage(THEME_KEY, 'light') === 'dark') {
+                    applyTheme(true);
+                }
 
-                const logsBody = document.getElementById('logsTableBody');
+                const logsBody = byId('logsTableBody');
                 if (logsBody && typeof MutationObserver !== 'undefined') {
-                    const observer = new MutationObserver(function () {
-                        const topUnitView = document.getElementById('view-topunit');
-                        if (topUnitView && !topUnitView.classList.contains('hidden')) {
-                            window.refreshTopUnits();
-                        }
-                        const topUserView = document.getElementById('view-topuser');
-                        if (topUserView && !topUserView.classList.contains('hidden')) {
-                            window.refreshTopUsers();
-                        }
-                    });
-                    observer.observe(logsBody, { childList: true, subtree: true });
+                    new MutationObserver(function () {
+                        if (!byId('view-topunit')?.classList.contains('hidden')) window.refreshTopUnits();
+                        if (!byId('view-topuser')?.classList.contains('hidden')) window.refreshTopUsers();
+                    }).observe(logsBody, { childList: true, subtree: true });
                 }
             });
         })();
