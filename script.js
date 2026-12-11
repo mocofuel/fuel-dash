@@ -2,18 +2,253 @@ const SUPABASE_URL = "https://kshlkvalbnxsrzmtkido.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_wvWDN6r6liOQnX5OGaOiPw_hdPx6dxU";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+const SITES = ['SSB', 'KBB', 'IWACO', 'KDC', 'LIM'];
+const THEME_KEY = 'bni_fuel_theme_mode_v1';
+const SECTION_LABELS = {
+    dashboard: 'Dashboard',
+    monthly: 'Input Monthly stok',
+    topunit: 'Top Unit boros',
+    topuser: 'Top input user'
+};
+
 let allLogs = [];
 let currentlyFilteredLogs = [];
-
-// State Pagination
+let monthlyPlans = [];
 let currentPage = 1;
 let rowsPerPage = 30;
+let isSidebarOpen = false;
 
-// Set Default Tanggal Filter ke Hari Ini Secara Realtime saat Halaman Dimuat
+const byId = (id) => document.getElementById(id);
+const fmtLiter = (val) => `${(Number(val) || 0).toLocaleString('id-ID')} L`;
+const normTx = (val) => (val || '').toString().trim().toUpperCase();
+
+// ==========================================
+// 1. SIDEBAR, NAVIGASI & THEME
+// ==========================================
+function setSidebarVisibility(open) {
+    isSidebarOpen = Boolean(open);
+    byId('mainSidebar')?.classList.toggle('-translate-x-[120%]', !isSidebarOpen);
+    byId('sidebarBackdrop')?.classList.toggle('hidden', !isSidebarOpen);
+}
+
+function toggleSidebar(forceState) {
+    setSidebarVisibility(typeof forceState === 'boolean' ? forceState : !isSidebarOpen);
+}
+
+function switchSection(sectionName) {
+    const target = SECTION_LABELS[sectionName] ? sectionName : 'dashboard';
+    Object.keys(SECTION_LABELS).forEach((key) => {
+        byId(`view-${key}`)?.classList.toggle('hidden', key !== target);
+        byId(`nav-${key}`)?.classList.toggle('is-active', key === target);
+    });
+
+    const badge = byId('currentViewBadge');
+    if (badge) badge.textContent = SECTION_LABELS[target];
+
+    if (target === 'topunit') refreshTopUnits();
+    else if (target === 'topuser') refreshTopUsers();
+    else if (target === 'monthly') renderMonthlyPlansTable();
+
+    setSidebarVisibility(false);
+}
+
+function applyTheme(isDark) {
+    document.body.classList.toggle('dark-mode', isDark);
+    const label = byId('themeLabel');
+    const icon = byId('themeIcon');
+    if (label) label.textContent = isDark ? 'Mode: Dark' : 'Mode: Light';
+    if (icon) icon.innerHTML = isDark ? '&#9728;' : '&#9790;';
+}
+
+function toggleDarkMode() {
+    const nextDark = !document.body.classList.contains('dark-mode');
+    applyTheme(nextDark);
+    try { localStorage.setItem(THEME_KEY, nextDark ? 'dark' : 'light'); } catch (_) {}
+}
+
+function handleLogoutAction() {
+    const statusEl = byId('sidebarSessionInfo');
+    if (statusEl) statusEl.textContent = 'Menunggu setup Auth per site';
+    alert('Tombol Log Out siap digunakan. Akan terhubung otomatis begitu sistem login akun per site & HO (Supabase Auth) diaktifkan.');
+}
+
+// ==========================================
+// 2. MONTHLY FUEL PLAN (SUPABASE + ROLLOVER JAN-DES)
+// ==========================================
+function getActiveYearAndMonth() {
+    const startVal = byId('startDate')?.value;
+    const baseDate = startVal ? new Date(`${startVal}T00:00:00`) : new Date();
+    const safeDate = isNaN(baseDate.getTime()) ? new Date() : baseDate;
+    return { year: safeDate.getFullYear(), month: safeDate.getMonth() + 1 };
+}
+
+function getIssuedForSiteMonth(site, year, month) {
+    return allLogs.reduce((sum, row) => {
+        if (normTx(row.receipt_issued) !== 'ISSUED') return sum;
+        if (row.site_name !== site || !row.created_at) return sum;
+        const d = new Date(row.created_at);
+        return (d.getFullYear() === year && (d.getMonth() + 1) === month)
+            ? sum + (parseFloat(row.fuel_amount) || 0)
+            : sum;
+    }, 0);
+}
+
+function getBasePlan(site, year, month) {
+    const prefix = `${year}-${String(month).padStart(2, '0')}`;
+    const found = monthlyPlans.find(
+        (p) => p.site_name === site && String(p.plan_month || '').startsWith(prefix)
+    );
+    return found ? (parseFloat(found.base_plan_liter) || 0) : 0;
+}
+
+function calcSiteMonthlyCycle(site, year, targetMonth) {
+    let carryover = 0;
+    let basePlan = 0;
+    let effectivePlan = 0;
+    let remaining = 0;
+
+    for (let m = 1; m <= targetMonth; m++) {
+        basePlan = getBasePlan(site, year, m);
+        effectivePlan = basePlan + carryover;
+        remaining = effectivePlan - getIssuedForSiteMonth(site, year, m);
+        carryover = remaining; // sisa positif maupun minus terbawa ke bulan berikutnya (Jan-Des)
+    }
+
+    return {
+        carryover: effectivePlan - basePlan,
+        effectivePlan,
+        remaining
+    };
+}
+
+function updateMonthlyPlanCard() {
+    const remEl = byId('monthlyPlanRemaining');
+    if (!remEl) return;
+
+    const selectedSite = byId('filterSite')?.value || 'ALL';
+    const { year, month } = getActiveYearAndMonth();
+    const targetSites = selectedSite === 'ALL' ? SITES : [selectedSite];
+
+    const total = targetSites.reduce((acc, site) => {
+        const res = calcSiteMonthlyCycle(site, year, month);
+        acc.carryover += res.carryover;
+        acc.effectivePlan += res.effectivePlan;
+        acc.remaining += res.remaining;
+        return acc;
+    }, { carryover: 0, effectivePlan: 0, remaining: 0 });
+
+    const isOver = total.remaining < 0;
+    remEl.textContent = fmtLiter(total.remaining);
+    remEl.className = `text-xl sm:text-2xl font-extrabold tabular-nums truncate ${isOver ? 'text-rose-600' : 'text-[#0f172a]'}`;
+
+    const effEl = byId('monthlyPlanEffectiveText');
+    const rollEl = byId('monthlyPlanRolloverText');
+    const badgeEl = byId('monthlyPlanBadge');
+
+    if (effEl) effEl.textContent = `Efektif: ${fmtLiter(total.effectivePlan)}`;
+    if (rollEl) {
+        const sign = total.carryover > 0 ? '+' : '';
+        rollEl.textContent = `Roll: ${sign}${fmtLiter(total.carryover)}`;
+    }
+    if (badgeEl) {
+        badgeEl.textContent = isOver ? 'OVER PLAN' : `${String(month).padStart(2, '0')}/${year}`;
+        badgeEl.className = isOver
+            ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 flex-shrink-0'
+            : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/90 text-[#0f172a] border border-slate-200/80 flex-shrink-0';
+    }
+}
+
+function renderMonthlyPlansTable() {
+    const tbody = byId('monthlyTableBody');
+    const badge = byId('monthlyCountBadge');
+    if (!tbody) return;
+
+    if (badge) badge.textContent = `${monthlyPlans.length} Data`;
+
+    if (!monthlyPlans.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data monthly plan di Supabase.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = monthlyPlans.map((row) => `
+        <tr>
+            <td class="p-3 font-semibold">${String(row.plan_month || '').slice(0, 7)}</td>
+            <td class="p-3 font-bold">${row.site_name}</td>
+            <td class="p-3 font-bold">${fmtLiter(row.base_plan_liter)}</td>
+            <td class="p-3 text-slate-600">${row.notes || '-'}</td>
+            <td class="p-3 text-center">
+                <button type="button" onclick="deleteMonthlyPlanRow('${row.id}')" class="btn-pill-anim px-3 py-1 bg-rose-50 text-rose-700 border border-rose-200 font-semibold">Hapus</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+async function fetchMonthlyPlans() {
+    const { data, error } = await supabaseClient
+        .from('monthly_fuel_plans')
+        .select('*')
+        .order('plan_month', { ascending: false });
+
+    if (error) {
+        console.error('Error fetching monthly_fuel_plans:', error);
+        return;
+    }
+
+    monthlyPlans = data || [];
+    renderMonthlyPlansTable();
+    updateMonthlyPlanCard();
+}
+
+async function handleMonthlyStockSubmit(event) {
+    event.preventDefault();
+    const period = byId('monthlyPeriod')?.value;
+    const siteName = byId('monthlySite')?.value;
+    const basePlan = parseFloat(byId('monthlyVolume')?.value || '0');
+    const notes = (byId('monthlyNotes')?.value || '').trim() || null;
+
+    if (!period || !siteName || isNaN(basePlan)) return;
+
+    const { error } = await supabaseClient
+        .from('monthly_fuel_plans')
+        .upsert(
+            { site_name: siteName, plan_month: `${period}-01`, base_plan_liter: basePlan, notes },
+            { onConflict: 'site_name,plan_month' }
+        );
+
+    if (error) {
+        alert('Gagal menyimpan monthly plan: ' + error.message);
+        return;
+    }
+
+    const noteEl = byId('monthlyStatusNote');
+    if (noteEl) {
+        noteEl.textContent = `Tersimpan ke Supabase: ${siteName} (${period}) = ${fmtLiter(basePlan)}.`;
+    }
+
+    event.target.reset();
+    const periodEl = byId('monthlyPeriod');
+    if (periodEl) periodEl.value = period;
+    await fetchMonthlyPlans();
+}
+
+async function deleteMonthlyPlanRow(id) {
+    if (!id) return;
+    const { error } = await supabaseClient.from('monthly_fuel_plans').delete().eq('id', id);
+    if (error) {
+        alert('Gagal menghapus monthly plan: ' + error.message);
+        return;
+    }
+    await fetchMonthlyPlans();
+}
+
+// ==========================================
+// 3. DATA UTAMA DASHBOARD (FUEL LOGS)
+// ==========================================
 function setDefaultDate() {
     const today = new Date().toISOString().split('T')[0];
-    document.getElementById('startDate').value = today;
-    document.getElementById('endDate').value = today;
+    if (byId('startDate')) byId('startDate').value = today;
+    if (byId('endDate')) byId('endDate').value = today;
+    if (byId('monthlyPeriod')) byId('monthlyPeriod').value = today.slice(0, 7);
 }
 
 async function fetchLogs() {
@@ -21,44 +256,40 @@ async function fetchLogs() {
         .from('fuel_logs')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(500);
+        .limit(1000);
 
     if (error) {
         console.error("Error fetching logs:", error);
         return;
     }
 
-    allLogs = data;
+    allLogs = data || [];
     renderTable();
 }
 
 function resetDateFilter() {
-    document.getElementById('startDate').value = '';
-    document.getElementById('endDate').value = '';
+    if (byId('startDate')) byId('startDate').value = '';
+    if (byId('endDate')) byId('endDate').value = '';
     currentPage = 1;
     renderTable();
 }
 
 function renderTable() {
-    const filterSiteVal = document.getElementById('filterSite').value;
-    const filterShiftVal = document.getElementById('filterShift').value;
-    const filterTxVal = document.getElementById('filterTx').value;
-    const startDateVal = document.getElementById('startDate').value;
-    const endDateVal = document.getElementById('endDate').value;
+    const filterSiteVal = byId('filterSite').value;
+    const filterShiftVal = byId('filterShift').value;
+    const filterTxVal = byId('filterTx').value;
+    const startDateVal = byId('startDate').value;
+    const endDateVal = byId('endDate').value;
+    const tbody = byId('logsTableBody');
 
-    const tbody = document.getElementById('logsTableBody');
+    byId('statActiveSite').innerText = filterSiteVal === 'ALL' ? 'ALL SITE' : filterSiteVal;
 
-    document.getElementById('statActiveSite').innerText = filterSiteVal === 'ALL' ? 'ALL SITE' : filterSiteVal;
-
-    // Filter Data Sesuai Pilihan Dropdown & Tanggal
-    currentlyFilteredLogs = allLogs.filter(item => {
-        const matchSite = (filterSiteVal === 'ALL') || (item.site_name === filterSiteVal);
-
-        const itemShift = item.shift ? item.shift.toString().trim() : '';
-        const matchShift = (filterShiftVal === 'ALL') || (itemShift.toLowerCase() === filterShiftVal.toLowerCase());
-
-        const txType = item.receipt_issued ? item.receipt_issued.toString().trim().toUpperCase() : '';
-        const matchTx = (filterTxVal === 'ALL') || (txType === filterTxVal);
+    currentlyFilteredLogs = allLogs.filter((item) => {
+        const matchSite = filterSiteVal === 'ALL' || item.site_name === filterSiteVal;
+        const itemShift = (item.shift || '').toString().trim();
+        const matchShift = filterShiftVal === 'ALL' || itemShift.toLowerCase() === filterShiftVal.toLowerCase();
+        const txType = normTx(item.receipt_issued);
+        const matchTx = filterTxVal === 'ALL' || txType === filterTxVal;
 
         let matchDate = true;
         if (item.created_at) {
@@ -74,240 +305,249 @@ function renderTable() {
                 if (itemDate > end) matchDate = false;
             }
         }
-
         return matchSite && matchShift && matchTx && matchDate;
     });
 
-    // Update Jumlah Transaksi
-    document.getElementById('statCount').innerText = currentlyFilteredLogs.length;
+    byId('statCount').innerText = currentlyFilteredLogs.length;
 
-    // Update Kartu Statistik Jenis Transaksi Dinamis
-    const txLabel = document.getElementById('statTxLabel');
-    const txAmount = document.getElementById('statTxAmount');
+    // Statistik Jenis Transaksi Tersembunyi
+    const txLabel = byId('statTxLabel');
+    const txAmount = byId('statTxAmount');
+    const filteredByTx = filterTxVal === 'ALL'
+        ? currentlyFilteredLogs
+        : currentlyFilteredLogs.filter((i) => normTx(i.receipt_issued) === filterTxVal);
+    const totalVolume = filteredByTx.reduce((acc, curr) => acc + (parseFloat(curr.fuel_amount) || 0), 0);
 
-    let totalVolume = 0;
-    if (filterTxVal === 'ISSUED') {
-        txLabel.innerText = "Total Solar Issued";
-        totalVolume = currentlyFilteredLogs
-            .filter(i => (i.receipt_issued || '').toString().trim().toUpperCase() === 'ISSUED')
-            .reduce((acc, curr) => acc + (parseFloat(curr.fuel_amount) || 0), 0);
-        txAmount.className = "text-2xl font-semibold text-rose-600";
-    } else if (filterTxVal === 'RECEIPT') {
-        txLabel.innerText = "Total Solar Receipt";
-        totalVolume = currentlyFilteredLogs
-            .filter(i => (i.receipt_issued || '').toString().trim().toUpperCase() === 'RECEIPT')
-            .reduce((acc, curr) => acc + (parseFloat(curr.fuel_amount) || 0), 0);
-        txAmount.className = "text-2xl font-semibold text-emerald-600";
-    } else if (filterTxVal.includes('TRANSFER')) {
-        txLabel.innerText = `Total ${filterTxVal}`;
-        totalVolume = currentlyFilteredLogs
-            .filter(i => (i.receipt_issued || '').toString().trim().toUpperCase() === filterTxVal)
-            .reduce((acc, curr) => acc + (parseFloat(curr.fuel_amount) || 0), 0);
-        txAmount.className = "text-2xl font-semibold text-sky-600";
-    } else {
-        txLabel.innerText = "Total Volume Solar";
-        totalVolume = currentlyFilteredLogs
-            .reduce((acc, curr) => acc + (parseFloat(curr.fuel_amount) || 0), 0);
-        txAmount.className = "text-2xl font-semibold text-slate-900";
+    if (txLabel) {
+        txLabel.innerText = filterTxVal === 'ISSUED' ? 'Total Solar Issued'
+            : filterTxVal === 'RECEIPT' ? 'Total Solar Receipt'
+            : filterTxVal.includes('TRANSFER') ? `Total ${filterTxVal}`
+            : 'Total Volume Solar';
     }
-    txAmount.innerText = `${totalVolume.toLocaleString('id-ID')} L`;
+    if (txAmount) txAmount.innerText = fmtLiter(totalVolume);
 
-    // HITUNG SISA STOK REALTIME KHUSUS DARI SITE YANG SEDANG DIPILIH
-    const siteLogsForStock = allLogs.filter(item => {
-        return (filterSiteVal === 'ALL') || (item.site_name === filterSiteVal);
-    });
+    // Hitung Sisa Stok Fuel Realtime per Site
+    const siteLogs = allLogs.filter((i) => filterSiteVal === 'ALL' || i.site_name === filterSiteVal);
+    const totalReceipt = siteLogs
+        .filter((i) => normTx(i.receipt_issued) === 'RECEIPT')
+        .reduce((acc, c) => acc + (parseFloat(c.fuel_amount) || 0), 0);
+    const totalOut = siteLogs
+        .filter((i) => ['ISSUED', 'TRANSFER INTERN', 'TRANSFER SITE'].includes(normTx(i.receipt_issued)))
+        .reduce((acc, c) => acc + (parseFloat(c.fuel_amount) || 0), 0);
+    const remainingFuel = Math.max(0, totalReceipt - totalOut);
 
-    const totalReceiptSite = siteLogsForStock
-        .filter(i => (i.receipt_issued || '').toString().trim().toUpperCase() === 'RECEIPT')
-        .reduce((acc, curr) => acc + (parseFloat(curr.fuel_amount) || 0), 0);
+    byId('tankVolume').innerText = fmtLiter(remainingFuel);
+    const visualHeight = totalReceipt > 0
+        ? Math.min(100, Math.max(10, Math.round((remainingFuel / totalReceipt) * 100)))
+        : (remainingFuel > 0 ? 50 : 0);
+    byId('tankFluid').style.height = `${visualHeight}%`;
 
-    const totalOutSite = siteLogsForStock
-        .filter(i => ['ISSUED', 'TRANSFER INTERN', 'TRANSFER SITE'].includes((i.receipt_issued || '').toString().trim().toUpperCase()))
-        .reduce((acc, curr) => acc + (parseFloat(curr.fuel_amount) || 0), 0);
+    // Update Sisa Monthly Plan Card
+    updateMonthlyPlanCard();
 
-    const remainingFuel = Math.max(0, totalReceiptSite - totalOutSite);
-
-    // Update Tampilan Volume Tangki & Visual Ketinggian Cairan
-    document.getElementById('tankVolume').innerText = `${remainingFuel.toLocaleString('id-ID')} L`;
-
-    let visualHeight = 0;
-    if (totalReceiptSite > 0) {
-        visualHeight = Math.min(100, Math.max(10, Math.round((remainingFuel / totalReceiptSite) * 100)));
-    } else if (remainingFuel > 0) {
-        visualHeight = 50;
-    }
-    document.getElementById('tankFluid').style.height = `${visualHeight}%`;
-
-    // LOGIKA PAGINATION
+    // Pagination
     const totalItems = currentlyFilteredLogs.length;
     const totalPages = Math.ceil(totalItems / rowsPerPage) || 1;
-
-    if (currentPage > totalPages) currentPage = totalPages;
-    if (currentPage < 1) currentPage = 1;
+    currentPage = Math.min(Math.max(1, currentPage), totalPages);
 
     const startIndex = (currentPage - 1) * rowsPerPage;
     const endIndex = Math.min(startIndex + rowsPerPage, totalItems);
-
     const paginatedLogs = currentlyFilteredLogs.slice(startIndex, endIndex);
 
-    // Update UI Informasi Pagination
-    document.getElementById('paginationInfo').innerText = totalItems > 0
+    byId('paginationInfo').innerText = totalItems > 0
         ? `Menampilkan ${startIndex + 1} - ${endIndex} dari ${totalItems} data`
-        : `Menampilkan 0 data`;
+        : 'Menampilkan 0 data';
+    byId('pageIndicator').innerText = `Halaman ${currentPage} dari ${totalPages}`;
+    byId('prevBtn').disabled = currentPage === 1;
+    byId('nextBtn').disabled = currentPage === totalPages || totalItems === 0;
 
-    document.getElementById('pageIndicator').innerText = `Halaman ${currentPage} dari ${totalPages}`;
-    document.getElementById('prevBtn').disabled = (currentPage === 1);
-    document.getElementById('nextBtn').disabled = (currentPage === totalPages || totalItems === 0);
+    if (!paginatedLogs.length) {
+        tbody.innerHTML = '<tr><td colspan="14" class="p-8 text-center text-slate-400">Tidak ada data transaksi yang sesuai filter.</td></tr>';
+    } else {
+        tbody.innerHTML = paginatedLogs.map((log) => {
+            const timeStr = new Date(log.created_at).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+            const tx = normTx(log.receipt_issued);
+            const badgeStyle = tx === 'ISSUED' ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                : tx === 'RECEIPT' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                : tx.includes('TRANSFER') ? 'bg-sky-50 text-sky-700 border border-sky-200'
+                : 'bg-slate-100 text-slate-600';
 
-    // Render Baris Tabel
-    if (paginatedLogs.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="14" class="p-8 text-center text-slate-400">Tidak ada data transaksi yang sesuai filter.</td></tr>`;
-        return;
+            const shiftVal = log.shift || '-';
+            const shiftStyle = shiftVal.toLowerCase() === 'day' ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                : shiftVal.toLowerCase() === 'night' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                : 'bg-slate-100 text-slate-600';
+
+            return `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="p-3 text-slate-500 whitespace-nowrap">${timeStr}</td>
+                    <td class="p-3 font-semibold text-slate-900">${log.site_name || '-'}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-medium ${shiftStyle}">${shiftVal}</span></td>
+                    <td class="p-3 text-slate-600">${log.fuel_storage || '-'}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${badgeStyle}">${tx || '-'}</span></td>
+                    <td class="p-3 font-medium text-slate-800">${log.no_unit || '-'}</td>
+                    <td class="p-3 text-slate-600 italic">${log.unit_remark || '-'}</td>
+                    <td class="p-3 text-slate-600">${log.material_type || '-'}</td>
+                    <td class="p-3 font-semibold text-slate-900">${log.fuel_amount || 0} L</td>
+                    <td class="p-3 text-slate-600 font-mono text-[11px]">${log.hm_fuel_unit || '-'}</td>
+                    <td class="p-3 text-slate-500">${log.no_voucher || '-'}</td>
+                    <td class="p-3 text-slate-700">${log.pic_name || '-'}</td>
+                    <td class="p-3 text-center">
+                        <button onclick="openModal('${log.evidence_hm_url}', '${log.evidence_liter_url}')" class="text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 text-[11px] font-medium px-2.5 py-1 rounded transition border border-slate-200">Lihat Foto</button>
+                    </td>
+                    <td class="p-3 text-center">
+                        <button onclick="openEditModal('${log.id}')" class="text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 text-[11px] font-medium px-2.5 py-1 rounded transition border border-blue-200">Edit</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
     }
 
-    tbody.innerHTML = paginatedLogs.map((log) => {
-        const dateObj = new Date(log.created_at);
-        const timeStr = dateObj.toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-
-        const tx = log.receipt_issued ? log.receipt_issued.toString().trim().toUpperCase() : '';
-        let badgeStyle = "bg-slate-100 text-slate-600";
-        if (tx === 'ISSUED') badgeStyle = "bg-rose-50 text-rose-700 border border-rose-200";
-        if (tx === 'RECEIPT') badgeStyle = "bg-emerald-50 text-emerald-700 border border-emerald-200";
-        if (tx.includes('TRANSFER')) badgeStyle = "bg-sky-50 text-sky-700 border border-sky-200";
-
-        const shiftVal = log.shift || '-';
-        let shiftStyle = "bg-slate-100 text-slate-600";
-        if (shiftVal.toLowerCase() === 'day') shiftStyle = "bg-amber-50 text-amber-700 border border-amber-200";
-        if (shiftVal.toLowerCase() === 'night') shiftStyle = "bg-indigo-50 text-indigo-700 border border-indigo-200";
-
-        const keteranganVal = log.unit_remark ? log.unit_remark : '-';
-
-        return `
-            <tr class="hover:bg-slate-50/80 transition">
-                <td class="p-3 text-slate-500 whitespace-nowrap">${timeStr}</td>
-                <td class="p-3 font-semibold text-slate-900">${log.site_name || '-'}</td>
-                <td class="p-3">
-                    <span class="px-2 py-0.5 rounded text-[10px] font-medium ${shiftStyle}">
-                        ${shiftVal}
-                    </span>
-                </td>
-                <td class="p-3 text-slate-600">${log.fuel_storage || '-'}</td>
-                <td class="p-3">
-                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold ${badgeStyle}">
-                        ${tx || '-'}
-                    </span>
-                </td>
-                <td class="p-3 font-medium text-slate-800">${log.no_unit || '-'}</td>
-                <td class="p-3 text-slate-600 italic">${keteranganVal}</td>
-                <td class="p-3 text-slate-600">${log.material_type || '-'}</td>
-                <td class="p-3 font-semibold text-slate-900">${log.fuel_amount || 0} L</td>
-                <td class="p-3 text-slate-600 font-mono text-[11px]">${log.hm_fuel_unit || '-'}</td>
-                <td class="p-3 text-slate-500">${log.no_voucher || '-'}</td>
-                <td class="p-3 text-slate-700">${log.pic_name || '-'}</td>
-                <td class="p-3 text-center">
-                    <button onclick="openModal('${log.evidence_hm_url}', '${log.evidence_liter_url}')" class="text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 text-[11px] font-medium px-2.5 py-1 rounded transition border border-slate-200">
-                        Lihat Foto
-                    </button>
-                </td>
-                <td class="p-3 text-center">
-                    <button onclick="openEditModal('${log.id}')" class="text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 text-[11px] font-medium px-2.5 py-1 rounded transition border border-blue-200">
-                        Edit
-                    </button>
-                </td>
-            </tr>
-        `;
-    }).join('');
+    if (!byId('view-topunit')?.classList.contains('hidden')) refreshTopUnits();
+    if (!byId('view-topuser')?.classList.contains('hidden')) refreshTopUsers();
 }
 
-// Pagination Handler Functions
 function changeRowsPerPage() {
-    rowsPerPage = parseInt(document.getElementById('rowsPerPageSelect').value);
+    rowsPerPage = parseInt(byId('rowsPerPageSelect').value, 10);
     currentPage = 1;
     renderTable();
 }
 
 function prevPage() {
-    if (currentPage > 1) {
-        currentPage--;
-        renderTable();
-    }
+    if (currentPage > 1) { currentPage--; renderTable(); }
 }
 
 function nextPage() {
     const totalPages = Math.ceil(currentlyFilteredLogs.length / rowsPerPage) || 1;
-    if (currentPage < totalPages) {
-        currentPage++;
-        renderTable();
-    }
+    if (currentPage < totalPages) { currentPage++; renderTable(); }
 }
 
-// Modal Evidence Handler dengan Google Drive Thumbnail API
+// ==========================================
+// 4. TOP UNIT BOROS & TOP INPUT USER
+// ==========================================
+function buildRanking(rows, getLabel, compareFn) {
+    const map = new Map();
+    rows.forEach((row) => {
+        const label = getLabel(row);
+        if (!label) return;
+        const site = row.site_name || '-';
+        const key = `${label}__${site}`;
+        const prev = map.get(key) || { label, site, count: 0, totalLiter: 0 };
+        prev.count += 1;
+        prev.totalLiter += parseFloat(row.fuel_amount) || 0;
+        map.set(key, prev);
+    });
+    return Array.from(map.values()).sort(compareFn).slice(0, 10);
+}
+
+function refreshTopUnits() {
+    const targetBody = byId('topUnitTableBody');
+    if (!targetBody) return;
+
+    const issued = currentlyFilteredLogs.filter((r) => normTx(r.receipt_issued) === 'ISSUED');
+    const source = issued.length ? issued : currentlyFilteredLogs;
+    const ranked = buildRanking(
+        source,
+        (r) => (r.no_unit && r.no_unit !== '-' ? r.no_unit.trim() : null),
+        (a, b) => b.totalLiter - a.totalLiter
+    );
+
+    targetBody.innerHTML = ranked.length
+        ? ranked.map((u, i) => `
+            <tr>
+                <td class="p-3 font-extrabold">#${i + 1}</td>
+                <td class="p-3 font-bold">${u.label}</td>
+                <td class="p-3">${u.site}</td>
+                <td class="p-3">${u.count}x</td>
+                <td class="p-3 font-extrabold text-[#0f172a]">${fmtLiter(u.totalLiter)}</td>
+            </tr>
+        `).join('')
+        : '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data transaksi unit untuk dihitung.</td></tr>';
+}
+
+function refreshTopUsers() {
+    const targetBody = byId('topUserTableBody');
+    if (!targetBody) return;
+
+    const ranked = buildRanking(
+        currentlyFilteredLogs,
+        (r) => (r.pic_name && r.pic_name !== '-' ? r.pic_name.trim() : 'Tanpa PIC'),
+        (a, b) => b.count - a.count || b.totalLiter - a.totalLiter
+    );
+
+    targetBody.innerHTML = ranked.length
+        ? ranked.map((u, i) => `
+            <tr>
+                <td class="p-3 font-extrabold">#${i + 1}</td>
+                <td class="p-3 font-bold">${u.label}</td>
+                <td class="p-3">${u.site}</td>
+                <td class="p-3 font-extrabold text-[#0f172a]">${u.count} input</td>
+                <td class="p-3 font-semibold">${fmtLiter(u.totalLiter)}</td>
+            </tr>
+        `).join('')
+        : '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data input user pada transaksi.</td></tr>';
+}
+
+// ==========================================
+// 5. MODAL EVIDENCE, EDIT & EXPORT EXCEL
+// ==========================================
 function openModal(urlHM, urlLiter) {
-    function convertDriveLink(url) {
+    const convertDriveLink = (url) => {
         if (!url || url === 'null' || url === 'undefined') return '';
         const match = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
-        if (match && match[1]) {
-            return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`;
-        }
-        return url;
-    }
+        return match?.[1] ? `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000` : url;
+    };
 
-    document.getElementById('modalImgHM').src = convertDriveLink(urlHM);
-    document.getElementById('modalImgLiter').src = convertDriveLink(urlLiter);
-    document.getElementById('imageModal').classList.remove('hidden');
+    byId('modalImgHM').src = convertDriveLink(urlHM);
+    byId('modalImgLiter').src = convertDriveLink(urlLiter);
+    byId('imageModal').classList.remove('hidden');
 }
 
 function closeModal() {
-    document.getElementById('imageModal').classList.add('hidden');
+    byId('imageModal').classList.add('hidden');
 }
 
-// Edit Modal Handler
 function openEditModal(id) {
-    const log = allLogs.find(item => item.id == id);
+    const log = allLogs.find((item) => item.id == id);
     if (!log) return;
 
-    document.getElementById('editId').value = log.id;
-    document.getElementById('editSiteName').value = log.site_name || 'SSB';
-    document.getElementById('editShift').value = log.shift || 'Day';
-    document.getElementById('editFuelStorage').value = log.fuel_storage || '';
-    document.getElementById('editReceiptIssued').value = log.receipt_issued || 'ISSUED';
-    document.getElementById('editNoUnit').value = log.no_unit || '';
-    document.getElementById('editKeteranganUnit').value = log.unit_remark || '';
-    document.getElementById('editMaterialType').value = log.material_type || '';
-    document.getElementById('editFuelAmount').value = log.fuel_amount || 0;
-    document.getElementById('editHmFuelTruck').value = log.hm_fuel_unit || '';
-    document.getElementById('editNoVoucher').value = log.no_voucher || '';
-    document.getElementById('editPicName').value = log.pic_name || '';
+    byId('editId').value = log.id;
+    byId('editSiteName').value = log.site_name || 'SSB';
+    byId('editShift').value = log.shift || 'Day';
+    byId('editFuelStorage').value = log.fuel_storage || '';
+    byId('editReceiptIssued').value = log.receipt_issued || 'ISSUED';
+    byId('editNoUnit').value = log.no_unit || '';
+    byId('editKeteranganUnit').value = log.unit_remark || '';
+    byId('editMaterialType').value = log.material_type || '';
+    byId('editFuelAmount').value = log.fuel_amount || 0;
+    byId('editHmFuelTruck').value = log.hm_fuel_unit || '';
+    byId('editNoVoucher').value = log.no_voucher || '';
+    byId('editPicName').value = log.pic_name || '';
 
-    document.getElementById('editModal').classList.remove('hidden');
+    byId('editModal').classList.remove('hidden');
 }
 
 function closeEditModal() {
-    document.getElementById('editModal').classList.add('hidden');
+    byId('editModal').classList.add('hidden');
 }
 
 async function handleUpdate(e) {
     e.preventDefault();
-    const id = document.getElementById('editId').value;
+    const id = byId('editId').value;
     const updatedData = {
-        site_name: document.getElementById('editSiteName').value,
-        shift: document.getElementById('editShift').value,
-        fuel_storage: document.getElementById('editFuelStorage').value,
-        receipt_issued: document.getElementById('editReceiptIssued').value,
-        no_unit: document.getElementById('editNoUnit').value,
-        unit_remark: document.getElementById('editKeteranganUnit').value,
-        material_type: document.getElementById('editMaterialType').value,
-        fuel_amount: parseFloat(document.getElementById('editFuelAmount').value) || 0,
-        hm_fuel_unit: document.getElementById('editHmFuelTruck').value,
-        no_voucher: document.getElementById('editNoVoucher').value,
-        pic_name: document.getElementById('editPicName').value
+        site_name: byId('editSiteName').value,
+        shift: byId('editShift').value,
+        fuel_storage: byId('editFuelStorage').value,
+        receipt_issued: byId('editReceiptIssued').value,
+        no_unit: byId('editNoUnit').value,
+        unit_remark: byId('editKeteranganUnit').value,
+        material_type: byId('editMaterialType').value,
+        fuel_amount: parseFloat(byId('editFuelAmount').value) || 0,
+        hm_fuel_unit: byId('editHmFuelTruck').value,
+        no_voucher: byId('editNoVoucher').value,
+        pic_name: byId('editPicName').value
     };
 
-    const { error } = await supabaseClient
-        .from('fuel_logs')
-        .update(updatedData)
-        .eq('id', id);
-
+    const { error } = await supabaseClient.from('fuel_logs').update(updatedData).eq('id', id);
     if (error) {
         alert("Gagal memperbarui data: " + error.message);
         return;
@@ -318,9 +558,8 @@ async function handleUpdate(e) {
     fetchLogs();
 }
 
-// Export Excel dengan Penyesuaian Tanggal Produksi & Shift Sesuai Aturan Site
 function exportToExcel() {
-    if (currentlyFilteredLogs.length === 0) {
+    if (!currentlyFilteredLogs.length) {
         alert("Tidak ada data untuk diexport!");
         return;
     }
@@ -333,30 +572,21 @@ function exportToExcel() {
 
         if (log.created_at) {
             const d = new Date(log.created_at);
-            let hour = d.getHours();
-
-            if (hour < 7) {
-                d.setDate(d.getDate() - 1);
-                shiftStr = 'Night';
-            } else if (hour >= 19) {
-                shiftStr = 'Night';
-            } else {
-                shiftStr = 'Day';
-            }
+            const hour = d.getHours();
+            if (hour < 7) { d.setDate(d.getDate() - 1); shiftStr = 'Night'; }
+            else if (hour >= 19) shiftStr = 'Night';
+            else shiftStr = 'Day';
 
             tglStr = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: '2-digit' }).replace(/\./g, '-');
-
             const dOriginal = new Date(log.created_at);
             jamStr = dOriginal.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false });
             bulanStr = d.toLocaleDateString('id-ID', { month: 'long' }).toUpperCase();
         }
 
-        const txVal = log.receipt_issued ? log.receipt_issued.toString().trim().toUpperCase() : '-';
-
         return {
             "No": index + 1,
             "Site": log.site_name || '-',
-            "Transaksi": txVal,
+            "Transaksi": normTx(log.receipt_issued) || '-',
             "Tanggal": tglStr,
             "Jam": jamStr,
             "Shift": shiftStr,
@@ -377,21 +607,29 @@ function exportToExcel() {
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Fuel Logs");
 
-    const siteFilter = document.getElementById('filterSite').value;
-    const fileName = `Fuel_Logs_${siteFilter}_${new Date().toISOString().split('T')[0]}.xlsx`;
-    XLSX.writeFile(workbook, fileName);
+    const siteFilter = byId('filterSite').value;
+    XLSX.writeFile(workbook, `Fuel_Logs_${siteFilter}_${new Date().toISOString().split('T')[0]}.xlsx`);
 }
 
-// Event Listener Filter Perubahan
-document.getElementById('filterSite').addEventListener('change', () => { currentPage = 1; renderTable(); });
-document.getElementById('filterShift').addEventListener('change', () => { currentPage = 1; renderTable(); });
-document.getElementById('filterTx').addEventListener('change', () => { currentPage = 1; renderTable(); });
-document.getElementById('startDate').addEventListener('change', () => { currentPage = 1; renderTable(); });
-document.getElementById('endDate').addEventListener('change', () => { currentPage = 1; renderTable(); });
+// ==========================================
+// 6. EVENT LISTENERS & INITIAL LOAD
+// ==========================================
+['filterSite', 'filterShift', 'filterTx', 'startDate', 'endDate'].forEach((id) => {
+    byId(id)?.addEventListener('change', () => {
+        currentPage = 1;
+        renderTable();
+    });
+});
 
-// Initial Load
+try {
+    if (localStorage.getItem(THEME_KEY) === 'dark') applyTheme(true);
+} catch (_) {}
+
 setDefaultDate();
 fetchLogs();
+fetchMonthlyPlans();
 
-// Realtime polling setiap 30 detik
-setInterval(fetchLogs, 30000);
+setInterval(() => {
+    fetchLogs();
+    fetchMonthlyPlans();
+}, 30000);
