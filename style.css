@@ -8,7 +8,6 @@
     --pill-dark-hover: #232836;
 }
 
-/* Lapisan 1: Dasar Web Berwarna Gradient Pastel Tipis */
 body {
     font-family: 'Inter', sans-serif;
     background:
@@ -29,7 +28,7 @@ h1, h2, h3, .font-display {
     font-variant-numeric: tabular-nums;
 }
 
-/* Lapisan 2: Bingkai / Wadah Sebelum Card Tetap Putih Normal */
+/* Lapisan 2 & 3: Wadah Shell dan Kartu Pastel */
 .ice-shell {
     background: rgba(255, 255, 255, 0.92);
     border: 1px solid var(--glass-border);
@@ -40,7 +39,6 @@ h1, h2, h3, .font-display {
     border-radius: 28px;
 }
 
-/* Lapisan 3: Kartu-Kartu dengan Gradient Pastel Tipis */
 .ice-card,
 .ice-card-gradient {
     background: linear-gradient(105deg, rgba(233, 224, 255, 0.48) 0%, rgba(255, 255, 255, 0.95) 52%, rgba(209, 250, 229, 0.5) 100%);
@@ -71,7 +69,7 @@ h1, h2, h3, .font-display {
     border-radius: 9999px;
 }
 
-/* Sidebar Nav Item */
+/* Navigasi Sidebar */
 .nav-pill-btn {
     width: 100%;
     display: flex;
@@ -98,13 +96,13 @@ h1, h2, h3, .font-display {
 }
 
 .nav-pill-btn.is-active {
-    background: #14171f;
+    background: var(--pill-dark);
     color: #ffffff;
-    border-color: #14171f;
+    border-color: var(--pill-dark);
     box-shadow: 0 10px 20px -8px rgba(20, 23, 31, 0.35);
 }
 
-/* Button Animation: Dark Pill Sheen + Tactile Press + Arrow Slide */
+/* Tombol Pill & Animasi */
 .btn-pill-anim {
     position: relative;
     overflow: hidden;
@@ -123,12 +121,7 @@ h1, h2, h3, .font-display {
     left: -75%;
     width: 50%;
     height: 100%;
-    background: linear-gradient(
-        115deg,
-        transparent 0%,
-        rgba(255, 255, 255, 0.26) 50%,
-        transparent 100%
-    );
+    background: linear-gradient(115deg, transparent 0%, rgba(255, 255, 255, 0.26) 50%, transparent 100%);
     transform: skewX(-20deg);
     transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     pointer-events: none;
@@ -159,25 +152,27 @@ h1, h2, h3, .font-display {
     transform: translateX(3px) rotate(-12deg);
 }
 
-/* Animasi Gelombang Tangki Fuel */
+/* Animasi Gelombang Tangki & Tombol Tabel */
 @keyframes wave {
     0% { transform: translateX(0) translateZ(0) scaleY(1); }
     50% { transform: translateX(-25%) translateZ(0) scaleY(0.85); }
     100% { transform: translateX(-50%) translateZ(0) scaleY(1); }
 }
+
 .wave-animation {
     animation: wave 3s linear infinite;
 }
 
-/* Styling tombol dinamis dari script.js (Lihat Foto & Edit) */
 #logsTableBody button {
     border-radius: 9999px !important;
     transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-color 0.2s ease !important;
 }
+
 #logsTableBody button:hover {
     transform: translateY(-1.5px) scale(1.03);
     box-shadow: 0 6px 14px -5px rgba(20, 23, 31, 0.24);
 }
+
 #logsTableBody button:active {
     transform: scale(0.95);
 }
