@@ -17,11 +17,10 @@
 </head>
 <body class="antialiased min-h-screen pb-10">
 
-    <!-- Top Floating Pill Header (Full Lebar Layar) -->
+    <!-- Top Floating Pill Header -->
     <header class="sticky top-3 z-30 w-full px-3 sm:px-6">
         <div class="w-full bg-white/95 rounded-full border border-white border-b-2 border-b-slate-900/15 shadow-md px-4 sm:px-6">
             <div class="flex items-center justify-between h-14 sm:h-16">
-                <!-- Tombol Menu Sidebar + Brand -->
                 <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
                     <button type="button" id="sidebarTriggerBtn" onclick="toggleSidebar()" title="Buka/Tutup Sidebar" class="btn-pill-anim h-9 px-3 flex items-center space-x-1.5 bg-[#14171f] hover:bg-[#232836] text-white text-xs font-bold flex-shrink-0 shadow-2xs">
                         <span class="w-4 h-4 rounded-full bg-white/95 flex items-center justify-center p-0.5 flex-shrink-0">
@@ -38,7 +37,6 @@
                     </div>
                 </div>
 
-                <!-- Status Pill -->
                 <div class="flex items-center space-x-2 flex-shrink-0">
                     <span id="currentViewBadge" class="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold bg-slate-50 text-[#0f172a] border border-slate-200/80">
                         Dashboard
@@ -55,10 +53,9 @@
     <!-- Sidebar Backdrop -->
     <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/35 backdrop-blur-xs z-30 hidden"></div>
 
-    <!-- SIDEBAR (Tersembunyi Default, Hanya Muncul Saat Tombol Menu Diklik) -->
+    <!-- SIDEBAR -->
     <aside id="mainSidebar" class="fixed top-20 left-3 sm:left-5 z-40 w-64 sm:w-72 ice-shell p-4 flex flex-col justify-between h-[calc(100vh-6rem)] -translate-x-[120%] transition-transform duration-300 ease-out">
         <div class="space-y-5 overflow-y-auto pr-0.5">
-            <!-- Header Sidebar -->
             <div class="flex items-center justify-between px-1">
                 <div class="flex items-center space-x-2.5">
                     <div class="w-7 h-7 rounded-full bg-white border border-slate-200/80 p-1 flex items-center justify-center">
@@ -72,38 +69,31 @@
                 <button type="button" onclick="toggleSidebar(false)" title="Tutup Sidebar" class="btn-pill-anim w-7 h-7 flex items-center justify-center bg-slate-100 text-slate-600 hover:text-rose-600 text-xs font-bold">✕</button>
             </div>
 
-            <!-- Menu Navigasi -->
             <nav class="space-y-2">
                 <button type="button" id="nav-dashboard" onclick="switchSection('dashboard')" class="nav-pill-btn is-active">
                     <span>Dashboard</span>
                     <span class="text-xs">&rsaquo;</span>
                 </button>
-
                 <button type="button" id="nav-monthly" onclick="switchSection('monthly')" class="nav-pill-btn">
                     <span>Input Monthly stok</span>
                     <span class="text-xs">&rsaquo;</span>
                 </button>
-
                 <button type="button" id="nav-topunit" onclick="switchSection('topunit')" class="nav-pill-btn">
                     <span>Top Unit boros</span>
                     <span class="text-xs">&rsaquo;</span>
                 </button>
-
                 <button type="button" id="nav-topuser" onclick="switchSection('topuser')" class="nav-pill-btn">
                     <span>Top input user</span>
                     <span class="text-xs">&rsaquo;</span>
                 </button>
             </nav>
 
-            <!-- Kartu Ringkas di Sidebar -->
             <div class="ice-card p-3.5 space-y-1.5">
                 <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#5a677d]">Status Sesi</p>
                 <p id="sidebarSessionInfo" class="text-xs font-bold text-[#0f172a]">Monitoring Aktif</p>
-                <p class="text-[10px] text-[#5a677d]"></p>
             </div>
         </div>
 
-        <!-- Bagian Bawah Sidebar: Mode Dark/Light & Log Out -->
         <div class="pt-4 mt-4 border-t border-slate-200/80 space-y-2.5">
             <button type="button" id="themeToggleBtn" onclick="toggleDarkMode()" class="btn-pill-anim w-full py-2.5 px-4 text-xs font-bold bg-white border border-slate-200 text-[#0f172a] hover:bg-slate-50 flex items-center justify-between shadow-2xs">
                 <span id="themeLabel">Mode Dark/Light</span>
@@ -117,27 +107,27 @@
         </div>
     </aside>
 
-    <!-- Main Content Container (Full Lebar Layar) -->
+    <!-- Main Content Container -->
     <main class="w-full px-3 sm:px-6 pt-6 space-y-6">
 
         <!-- ========================================================= -->
-        <!-- VIEW 1: DASHBOARD (ID & Struktur Asli Dipertahankan 100%) -->
+        <!-- VIEW 1: DASHBOARD                                         -->
         <!-- ========================================================= -->
         <div id="view-dashboard" class="space-y-6">
 
-            <!-- KPI Metrics Grid: Lapisan 2 Putih Bersih + Card Berwarna Gradient Tipis -->
+            <!-- KPI Metrics Grid -->
             <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
-                <!-- Kiri (7 Kolom): Lapisan 2 Putih Bersih -> Card Total Transaksi & Card Sisa Stok Fuel -->
-                <div class="lg:col-span-7 ice-shell p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+                <!-- Kiri (8 Kolom): Ringkasan Operasional (Total Transaksi + Sisa Stok Fuel + Sisa Monthly Plan) -->
+                <div class="lg:col-span-8 ice-shell p-4 sm:p-5 flex flex-col justify-between gap-3.5">
                     <div class="flex items-center justify-between px-1">
                         <span class="text-[11px] font-bold uppercase tracking-widest text-[#5a677d]">Ringkasan Operasional</span>
                         <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-50 text-[#0f172a] border border-slate-200/80 text-xs font-bold">&#9670;</span>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
-                        <!-- Card 1: Total Transaksi (Gradient Tipis) -->
-                        <div class="sm:col-span-5 ice-card p-4 flex flex-col justify-between min-h-[116px]">
+                        <!-- Card 1: Total Transaksi -->
+                        <div class="sm:col-span-3 ice-card p-4 flex flex-col justify-between min-h-[116px]">
                             <div class="flex items-center justify-between">
                                 <p class="text-[11px] font-bold uppercase tracking-wide text-[#5a677d]">Total Transaksi</p>
                                 <span class="w-2 h-2 rounded-full bg-[#14171f]"></span>
@@ -148,35 +138,46 @@
                             </div>
                         </div>
 
-                        <!-- Card 2: Sisa Stok Fuel + Animated Fuel Tank Widget (Gradient Tipis) -->
-                        <div class="sm:col-span-7 ice-card-gradient p-4 flex items-center space-x-3.5 min-h-[116px]">
-                            <!-- Visual Tangki (Cairan Lebih Soft) -->
+                        <!-- Card 2: Sisa Stok Fuel -->
+                        <div class="sm:col-span-5 ice-card-gradient p-4 flex items-center space-x-3.5 min-h-[116px]">
                             <div class="relative w-12 h-16 bg-white/90 border-2 border-slate-300/90 rounded-2xl overflow-hidden flex-shrink-0 flex flex-col justify-end shadow-inner">
-                                <!-- Penanda Garis Level Tangki -->
                                 <div class="absolute inset-0 flex flex-col justify-between py-1.5 px-1 z-10 opacity-55 pointer-events-none">
                                     <div class="w-full h-px bg-white"></div>
                                     <div class="w-full h-px bg-white"></div>
                                     <div class="w-full h-px bg-white"></div>
                                 </div>
-                                <!-- Cairan Soft Sky/Aqua/Lavender dengan Animasi Wave -->
                                 <div id="tankFluid" class="w-[200%] bg-gradient-to-t from-sky-300/85 via-cyan-200/85 to-indigo-200/80 wave-animation transition-all duration-700 ease-out relative" style="height: 0%;">
                                     <div class="absolute top-0 left-0 w-full h-1 bg-white/90 shadow-2xs"></div>
                                 </div>
                             </div>
 
-                            <!-- Informasi Sisa Stok -->
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center justify-between gap-2">
                                     <p class="text-[11px] font-bold text-[#5a677d] uppercase tracking-wider truncate">Sisa Stok fuel</p>
                                     <span class="w-2 h-2 rounded-full bg-violet-400 flex-shrink-0"></span>
                                 </div>
-                                <p id="tankVolume" class="text-2xl sm:text-3xl font-extrabold text-[#0f172a] tabular-nums truncate mt-1">0 L</p>
+                                <p id="tankVolume" class="text-xl sm:text-2xl font-extrabold text-[#0f172a] tabular-nums truncate mt-1">0 L</p>
                                 <p class="text-[10px] text-[#5a677d] truncate mt-0.5">Saldo tangki terhitung otomatis</p>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Sisa Monthly Plan -->
+                        <div class="sm:col-span-4 ice-card p-4 flex flex-col justify-between min-h-[116px]">
+                            <div class="flex items-center justify-between gap-2">
+                                <p class="text-[11px] font-bold text-[#5a677d] uppercase tracking-wider truncate">Sisa Monthly Plan</p>
+                                <span id="monthlyPlanBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/90 text-[#0f172a] border border-slate-200/80 flex-shrink-0">PLAN</span>
+                            </div>
+                            <div class="my-1.5">
+                                <p id="monthlyPlanRemaining" class="text-xl sm:text-2xl font-extrabold text-[#0f172a] tabular-nums truncate">0 L</p>
+                            </div>
+                            <div class="pt-1.5 border-t border-slate-200/70 flex items-center justify-between gap-1 text-[10px] text-[#5a677d]">
+                                <span id="monthlyPlanEffectiveText" class="truncate">Efektif: 0 L</span>
+                                <span id="monthlyPlanRolloverText" class="font-semibold truncate">Roll: 0 L</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Target tersembunyi untuk kompatibilitas script.js -->
+                    <!-- Target tersembunyi untuk kompatibilitas -->
                     <div class="hidden" aria-hidden="true">
                         <span id="statTxLabel">Total Volume Solar</span>
                         <span id="statTxAmount">0 L</span>
@@ -188,8 +189,8 @@
                     </div>
                 </div>
 
-                <!-- Kanan (5 Kolom): Lapisan 2 Putih Bersih -> Card Site Aktif Berwarna Gradient Tipis -->
-                <div class="lg:col-span-5 ice-shell p-4 sm:p-5 flex flex-col justify-between">
+                <!-- Kanan (4 Kolom): Site Aktif -->
+                <div class="lg:col-span-4 ice-shell p-4 sm:p-5 flex flex-col justify-between">
                     <div class="ice-card p-5 h-full flex flex-col justify-between">
                         <div class="flex items-center justify-between">
                             <p class="text-[11px] font-bold uppercase tracking-wider text-[#5a677d]">Site Aktif</p>
@@ -207,12 +208,9 @@
 
             </section>
 
-            <!-- Filter Bar & Actions: Lapisan 2 Putih Bersih -->
+            <!-- Filter Bar & Actions -->
             <section class="ice-shell p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
-
-                <!-- Filters Group -->
                 <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
-                    <!-- Date Filter -->
                     <div class="ice-pill-control flex items-center space-x-1.5 px-3 py-1.5">
                         <span class="text-xs font-bold text-[#0f172a]">Tanggal:</span>
                         <input type="date" id="startDate" class="bg-transparent text-xs font-medium text-slate-700 outline-none tabular-nums">
@@ -221,7 +219,6 @@
                         <button onclick="resetDateFilter()" title="Reset Tanggal" class="btn-pill-anim w-5 h-5 flex items-center justify-center text-xs text-slate-400 hover:text-red-600 hover:bg-red-50 font-bold">✕</button>
                     </div>
 
-                    <!-- Site Filter -->
                     <div class="ice-pill-control flex items-center space-x-1.5 px-3 py-1.5">
                         <label for="filterSite" class="text-xs font-bold text-[#0f172a]">Site:</label>
                         <select id="filterSite" class="bg-transparent text-xs font-semibold text-slate-700 outline-none cursor-pointer pr-1">
@@ -230,10 +227,10 @@
                             <option value="KBB">KBB</option>
                             <option value="IWACO">IWACO</option>
                             <option value="KDC">KDC</option>
+                            <option value="LIM">LIM</option>
                         </select>
                     </div>
 
-                    <!-- Shift Filter -->
                     <div class="ice-pill-control flex items-center space-x-1.5 px-3 py-1.5">
                         <label for="filterShift" class="text-xs font-bold text-[#0f172a]">Shift:</label>
                         <select id="filterShift" class="bg-transparent text-xs font-semibold text-slate-700 outline-none cursor-pointer pr-1">
@@ -243,7 +240,6 @@
                         </select>
                     </div>
 
-                    <!-- TX Filter -->
                     <div class="ice-pill-control flex items-center space-x-1.5 px-3 py-1.5">
                         <label for="filterTx" class="text-xs font-bold text-[#0f172a]">Transaction:</label>
                         <select id="filterTx" class="bg-transparent text-xs font-semibold text-slate-700 outline-none cursor-pointer pr-1">
@@ -256,7 +252,6 @@
                     </div>
                 </div>
 
-                <!-- Download Button (Dark Pill Animasi) -->
                 <button onclick="exportToExcel()" title="Download Excel" class="group btn-pill-anim px-4 py-2 text-xs font-bold text-white bg-[#14171f] hover:bg-[#232836] flex items-center space-x-2 shadow-sm">
                     <svg class="w-4 h-4 text-sky-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
@@ -266,7 +261,7 @@
                 </button>
             </section>
 
-            <!-- Table Data Section: Lapisan 2 Putih Bersih + Panel Tabel Berwarna Gradient Tipis -->
+            <!-- Table Data Section -->
             <section class="ice-shell p-2 sm:p-3 overflow-hidden">
                 <div class="bg-gradient-to-r from-[#ede9fe]/48 via-white/95 to-[#dcfce7]/48 rounded-[22px] overflow-hidden border border-white/95 shadow-xs">
                     <div class="px-5 py-3.5 border-b border-slate-200/75 flex flex-wrap justify-between items-center gap-2 bg-white/80">
@@ -305,7 +300,6 @@
                         </table>
                     </div>
 
-                    <!-- Footer Pagination Bar -->
                     <div class="px-5 py-3.5 border-t border-slate-200/75 bg-gradient-to-r from-[#ede9fe]/45 via-white/90 to-[#dcfce7]/45 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#5a677d]">
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="font-medium">Tampilkan</span>
@@ -335,14 +329,14 @@
         </div>
 
         <!-- ========================================================= -->
-        <!-- VIEW 2: INPUT MONTHLY STOK                                -->
+        <!-- VIEW 2: INPUT MONTHLY STOK (SUPABASE: monthly_fuel_plans) -->
         <!-- ========================================================= -->
         <section id="view-monthly" class="hidden space-y-6">
             <div class="ice-shell p-5 sm:p-6 space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/80">
                     <div>
-                        <h2 class="text-sm sm:text-base font-extrabold text-[#0f172a] uppercase tracking-wider">Input Monthly Stok</h2>
-                        <p class="text-xs text-[#5a677d] mt-0.5">Pencatatan stok awal / opname bulanan per site &amp; storage</p>
+                        <h2 class="text-sm sm:text-base font-extrabold text-[#0f172a] uppercase tracking-wider">Input Monthly Plan Fuel</h2>
+                        <p class="text-xs text-[#5a677d] mt-0.5">Input target plan bulanan per site (rollover otomatis Januari–Desember)</p>
                     </div>
                     <button type="button" onclick="switchSection('dashboard')" class="btn-pill-anim px-3.5 py-1.5 text-xs font-bold bg-white border border-slate-200 text-[#0f172a]">
                         &larr; Kembali ke Dashboard
@@ -362,32 +356,32 @@
                             <option value="KBB">KBB</option>
                             <option value="IWACO">IWACO</option>
                             <option value="KDC">KDC</option>
+                            <option value="LIM">LIM</option>
                         </select>
                     </div>
 
                     <div class="ice-card p-3.5">
-                        <label class="block font-bold text-[#5a677d] uppercase tracking-wider mb-1.5">Storage / Tangki</label>
-                        <input type="text" id="monthlyStorage" placeholder="Contoh: Tank 01 / FS-KIDECO" required class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none text-[#0f172a] font-semibold">
+                        <label class="block font-bold text-[#5a677d] uppercase tracking-wider mb-1.5">Monthly Plan Dasar (Liter)</label>
+                        <input type="number" step="any" id="monthlyVolume" placeholder="Contoh: 5000000" required class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none text-[#0f172a] font-semibold tabular-nums">
                     </div>
 
                     <div class="ice-card p-3.5">
-                        <label class="block font-bold text-[#5a677d] uppercase tracking-wider mb-1.5">Stok Awal / Opname (Liter)</label>
-                        <input type="number" step="any" id="monthlyVolume" placeholder="Contoh: 15000" required class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none text-[#0f172a] font-semibold tabular-nums">
+                        <label class="block font-bold text-[#5a677d] uppercase tracking-wider mb-1.5">Catatan (Opsional)</label>
+                        <input type="text" id="monthlyNotes" placeholder="Plan awal bulan..." class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none text-[#0f172a] font-semibold">
                     </div>
 
                     <div class="md:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-between gap-3 pt-2">
-                        <span id="monthlyStatusNote" class="text-xs text-[#5a677d]">Catatan: Tersimpan lokal di browser sementara sebelum dihubungkan ke tabel Supabase.</span>
+                        <span id="monthlyStatusNote" class="text-xs text-[#5a677d]">Terhubung ke Supabase (<strong>monthly_fuel_plans</strong>). Input ulang pada site &amp; bulan yang sama otomatis memperbarui data.</span>
                         <button type="submit" class="group btn-pill-anim px-5 py-2.5 bg-[#14171f] hover:bg-[#232836] text-white text-xs font-bold flex items-center space-x-2">
-                            <span>Simpan Monthly Stok</span>
+                            <span>Simpan Monthly Plan</span>
                             <span class="btn-arrow-icon">&rarr;</span>
                         </button>
                     </div>
                 </form>
 
-                <!-- Daftar Catatan Monthly Stok -->
                 <div class="rounded-[22px] overflow-hidden border border-white/95 bg-gradient-to-r from-[#ede9fe]/45 via-white/95 to-[#dcfce7]/45">
                     <div class="px-5 py-3 border-b border-slate-200/75 flex items-center justify-between bg-white/80">
-                        <h3 class="text-xs font-extrabold text-[#0f172a] uppercase tracking-wider">Daftar Monthly Stok Tercatat</h3>
+                        <h3 class="text-xs font-extrabold text-[#0f172a] uppercase tracking-wider">Daftar Monthly Plan Tercatat</h3>
                         <span id="monthlyCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-[#0f172a] border border-slate-200/70">0 Data</span>
                     </div>
                     <div class="overflow-x-auto">
@@ -396,14 +390,14 @@
                                 <tr>
                                     <th class="p-3">Periode</th>
                                     <th class="p-3">Site</th>
-                                    <th class="p-3">Storage</th>
-                                    <th class="p-3">Volume (L)</th>
+                                    <th class="p-3">Plan Dasar (L)</th>
+                                    <th class="p-3">Catatan</th>
                                     <th class="p-3 text-center">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="monthlyTableBody" class="divide-y divide-slate-200/60 bg-white/90">
                                 <tr>
-                                    <td colspan="5" class="p-6 text-center text-slate-400">Belum ada data monthly stok diinput.</td>
+                                    <td colspan="5" class="p-6 text-center text-slate-400">Memuat data monthly plan...</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -423,12 +417,8 @@
                         <p class="text-xs text-[#5a677d] mt-0.5">Peringkat unit berdasarkan akumulasi pemakaian fuel (Liter) dari data transaksi aktif</p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button type="button" onclick="refreshTopUnits()" class="btn-pill-anim px-3.5 py-1.5 text-xs font-bold bg-[#14171f] text-white">
-                            Refresh Peringkat
-                        </button>
-                        <button type="button" onclick="switchSection('dashboard')" class="btn-pill-anim px-3.5 py-1.5 text-xs font-bold bg-white border border-slate-200 text-[#0f172a]">
-                            &larr; Dashboard
-                        </button>
+                        <button type="button" onclick="refreshTopUnits()" class="btn-pill-anim px-3.5 py-1.5 text-xs font-bold bg-[#14171f] text-white">Refresh Peringkat</button>
+                        <button type="button" onclick="switchSection('dashboard')" class="btn-pill-anim px-3.5 py-1.5 text-xs font-bold bg-white border border-slate-200 text-[#0f172a]">&larr; Dashboard</button>
                     </div>
                 </div>
 
@@ -449,9 +439,7 @@
                                 </tr>
                             </thead>
                             <tbody id="topUnitTableBody" class="divide-y divide-slate-200/60 bg-white/90">
-                                <tr>
-                                    <td colspan="5" class="p-6 text-center text-slate-400">Menghitung peringkat unit dari data transaksi...</td>
-                                </tr>
+                                <tr><td colspan="5" class="p-6 text-center text-slate-400">Menghitung peringkat unit...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -470,12 +458,8 @@
                         <p class="text-xs text-[#5a677d] mt-0.5">Peringkat PIC / user berdasarkan jumlah input transaksi &amp; total liter tercatat</p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button type="button" onclick="refreshTopUsers()" class="btn-pill-anim px-3.5 py-1.5 text-xs font-bold bg-[#14171f] text-white">
-                            Refresh Peringkat
-                        </button>
-                        <button type="button" onclick="switchSection('dashboard')" class="btn-pill-anim px-3.5 py-1.5 text-xs font-bold bg-white border border-slate-200 text-[#0f172a]">
-                            &larr; Dashboard
-                        </button>
+                        <button type="button" onclick="refreshTopUsers()" class="btn-pill-anim px-3.5 py-1.5 text-xs font-bold bg-[#14171f] text-white">Refresh Peringkat</button>
+                        <button type="button" onclick="switchSection('dashboard')" class="btn-pill-anim px-3.5 py-1.5 text-xs font-bold bg-white border border-slate-200 text-[#0f172a]">&larr; Dashboard</button>
                     </div>
                 </div>
 
@@ -496,9 +480,7 @@
                                 </tr>
                             </thead>
                             <tbody id="topUserTableBody" class="divide-y divide-slate-200/60 bg-white/90">
-                                <tr>
-                                    <td colspan="5" class="p-6 text-center text-slate-400">Menghitung peringkat user dari data transaksi...</td>
-                                </tr>
+                                <tr><td colspan="5" class="p-6 text-center text-slate-400">Menghitung peringkat user...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -526,7 +508,7 @@
         </div>
     </div>
 
-    <!-- Edit Modal (CRUD Update) -->
+    <!-- Edit Modal -->
     <div id="editModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="ice-shell max-w-lg w-full p-6 relative shadow-2xl max-h-[90vh] overflow-y-auto">
             <button onclick="closeEditModal()" class="btn-pill-anim absolute top-4 right-4 w-8 h-8 flex items-center justify-center bg-white border border-slate-200 text-slate-500 hover:text-red-600 font-bold">✕</button>
@@ -543,6 +525,7 @@
                             <option value="KBB">KBB</option>
                             <option value="IWACO">IWACO</option>
                             <option value="KDC">KDC</option>
+                            <option value="LIM">LIM</option>
                         </select>
                     </div>
                     <div>
@@ -619,268 +602,7 @@
         </div>
     </div>
 
-    <!-- JavaScript Logic Utama (Tidak Diubah) -->
+    <!-- JavaScript Logic Lengkap -->
     <script src="./script.js"></script>
-
-    <!-- UI Helper Klik Menu, Mode Dark/Light, Monthly Stok, Top Unit Boros & Top Input User -->
-    <script>
-        (function () {
-            const MONTHLY_KEY = 'bni_fuel_monthly_stock_v1';
-            const THEME_KEY = 'bni_fuel_theme_mode_v1';
-            const SECTION_LABELS = {
-                dashboard: 'Dashboard',
-                monthly: 'Input Monthly stok',
-                topunit: 'Top Unit boros',
-                topuser: 'Top input user'
-            };
-
-            let isSidebarOpen = false;
-            const byId = (id) => document.getElementById(id);
-
-            function readStorage(key, fallback) {
-                try {
-                    const raw = localStorage.getItem(key);
-                    return raw !== null ? raw : fallback;
-                } catch (_) {
-                    return fallback;
-                }
-            }
-
-            function writeStorage(key, value) {
-                try {
-                    localStorage.setItem(key, value);
-                } catch (_) {}
-            }
-
-            function setSidebarVisibility(open) {
-                isSidebarOpen = Boolean(open);
-                byId('mainSidebar')?.classList.toggle('-translate-x-[120%]', !isSidebarOpen);
-                byId('sidebarBackdrop')?.classList.toggle('hidden', !isSidebarOpen);
-            }
-
-            window.toggleSidebar = function (forceState) {
-                setSidebarVisibility(typeof forceState === 'boolean' ? forceState : !isSidebarOpen);
-            };
-
-            window.switchSection = function (sectionName) {
-                const target = SECTION_LABELS[sectionName] ? sectionName : 'dashboard';
-                Object.keys(SECTION_LABELS).forEach((key) => {
-                    byId(`view-${key}`)?.classList.toggle('hidden', key !== target);
-                    byId(`nav-${key}`)?.classList.toggle('is-active', key === target);
-                });
-
-                const badge = byId('currentViewBadge');
-                if (badge) badge.textContent = SECTION_LABELS[target];
-
-                if (target === 'topunit') window.refreshTopUnits();
-                else if (target === 'topuser') window.refreshTopUsers();
-                else if (target === 'monthly') renderMonthlyStockList();
-
-                setSidebarVisibility(false);
-            };
-
-            function applyTheme(isDark) {
-                document.body.classList.toggle('dark-mode', isDark);
-                const label = byId('themeLabel');
-                const icon = byId('themeIcon');
-                if (label) label.textContent = isDark ? 'Mode: Dark' : 'Mode: Light';
-                if (icon) icon.innerHTML = isDark ? '&#9728;' : '&#9790;';
-            }
-
-            window.toggleDarkMode = function () {
-                const nextDark = !document.body.classList.contains('dark-mode');
-                applyTheme(nextDark);
-                writeStorage(THEME_KEY, nextDark ? 'dark' : 'light');
-            };
-
-            window.handleLogoutAction = function () {
-                const statusEl = byId('sidebarSessionInfo');
-                if (statusEl) statusEl.textContent = 'Menunggu setup Auth per site';
-                alert('Tombol Log Out siap digunakan. Akan terhubung otomatis begitu sistem login akun per site & HO (Supabase Auth) diaktifkan.');
-            };
-
-            function getMonthlyItems() {
-                const raw = readStorage(MONTHLY_KEY, '');
-                if (!raw) return [];
-                try {
-                    return JSON.parse(raw);
-                } catch (_) {
-                    return [];
-                }
-            }
-
-            function saveMonthlyItems(items) {
-                writeStorage(MONTHLY_KEY, JSON.stringify(items));
-            }
-
-            function renderMonthlyStockList() {
-                const tbody = byId('monthlyTableBody');
-                const badge = byId('monthlyCountBadge');
-                if (!tbody) return;
-
-                const items = getMonthlyItems();
-                if (badge) badge.textContent = `${items.length} Data`;
-
-                if (!items.length) {
-                    tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data monthly stok diinput.</td></tr>';
-                    return;
-                }
-
-                tbody.innerHTML = items.map((item, idx) => `
-                    <tr>
-                        <td class="p-3 font-semibold">${item.period}</td>
-                        <td class="p-3 font-bold">${item.site}</td>
-                        <td class="p-3">${item.storage}</td>
-                        <td class="p-3 font-bold">${Number(item.volume).toLocaleString('id-ID')} L</td>
-                        <td class="p-3 text-center">
-                            <button type="button" onclick="deleteMonthlyItem(${idx})" class="btn-pill-anim px-3 py-1 bg-rose-50 text-rose-700 border border-rose-200 font-semibold">Hapus</button>
-                        </td>
-                    </tr>
-                `).join('');
-            }
-
-            window.deleteMonthlyItem = function (index) {
-                saveMonthlyItems(getMonthlyItems().filter((_, idx) => idx !== index));
-                renderMonthlyStockList();
-            };
-
-            window.handleMonthlyStockSubmit = function (event) {
-                event.preventDefault();
-                const period = byId('monthlyPeriod')?.value || '';
-                const site = byId('monthlySite')?.value || '';
-                const storage = (byId('monthlyStorage')?.value || '').trim();
-                const volume = parseFloat(byId('monthlyVolume')?.value || '0');
-
-                if (!period || !site || !storage || isNaN(volume)) return;
-
-                const items = getMonthlyItems();
-                items.unshift({ period, site, storage, volume });
-                saveMonthlyItems(items);
-                renderMonthlyStockList();
-
-                const note = byId('monthlyStatusNote');
-                if (note) {
-                    note.textContent = `Tersimpan: ${site} (${storage}) periode ${period} sebesar ${volume.toLocaleString('id-ID')} L.`;
-                }
-                event.target.reset();
-            };
-
-            function parseLiterNumber(text) {
-                if (!text) return 0;
-                const cleaned = text.replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.');
-                const val = parseFloat(cleaned);
-                return isNaN(val) ? 0 : val;
-            }
-
-            function collectRowsFromLogsTable() {
-                const tbody = byId('logsTableBody');
-                if (!tbody) return [];
-
-                return Array.from(tbody.querySelectorAll('tr')).reduce((acc, tr) => {
-                    const cells = tr.querySelectorAll('td');
-                    if (cells.length >= 12) {
-                        acc.push({
-                            site: (cells[1]?.textContent || '').trim() || '-',
-                            txType: (cells[4]?.textContent || '').trim().toUpperCase(),
-                            noUnit: (cells[5]?.textContent || '').trim(),
-                            liter: parseLiterNumber(cells[8]?.textContent || '0'),
-                            pic: (cells[11]?.textContent || '').trim()
-                        });
-                    }
-                    return acc;
-                }, []);
-            }
-
-            function buildRanking(rows, getGroup, compareFn) {
-                const map = new Map();
-                rows.forEach((row) => {
-                    const group = getGroup(row);
-                    if (!group) return;
-                    const key = `${group.label}__${row.site}`;
-                    const prev = map.get(key) || { label: group.label, site: row.site, count: 0, totalLiter: 0 };
-                    prev.count += 1;
-                    prev.totalLiter += row.liter;
-                    map.set(key, prev);
-                });
-                return Array.from(map.values()).sort(compareFn).slice(0, 10);
-            }
-
-            window.refreshTopUnits = function () {
-                const targetBody = byId('topUnitTableBody');
-                if (!targetBody) return;
-
-                const parsed = collectRowsFromLogsTable();
-                const issuedOnly = parsed.filter((r) => r.txType.includes('ISSUED'));
-                const sourceRows = issuedOnly.length ? issuedOnly : parsed;
-
-                if (!sourceRows.length) {
-                    targetBody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data transaksi unit untuk dihitung.</td></tr>';
-                    return;
-                }
-
-                const ranked = buildRanking(
-                    sourceRows,
-                    (row) => (row.noUnit && row.noUnit !== '-' ? { label: row.noUnit } : null),
-                    (a, b) => b.totalLiter - a.totalLiter
-                );
-
-                if (!ranked.length) {
-                    targetBody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data nomor unit pada transaksi.</td></tr>';
-                    return;
-                }
-
-                targetBody.innerHTML = ranked.map((unit, i) => `
-                    <tr>
-                        <td class="p-3 font-extrabold">#${i + 1}</td>
-                        <td class="p-3 font-bold">${unit.label}</td>
-                        <td class="p-3">${unit.site}</td>
-                        <td class="p-3">${unit.count}x</td>
-                        <td class="p-3 font-extrabold text-[#0f172a]">${unit.totalLiter.toLocaleString('id-ID')} L</td>
-                    </tr>
-                `).join('');
-            };
-
-            window.refreshTopUsers = function () {
-                const targetBody = byId('topUserTableBody');
-                if (!targetBody) return;
-
-                const parsed = collectRowsFromLogsTable();
-                if (!parsed.length) {
-                    targetBody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data input user pada transaksi.</td></tr>';
-                    return;
-                }
-
-                const ranked = buildRanking(
-                    parsed,
-                    (row) => ({ label: row.pic && row.pic !== '-' ? row.pic : 'Tanpa PIC' }),
-                    (a, b) => b.count - a.count || b.totalLiter - a.totalLiter
-                );
-
-                targetBody.innerHTML = ranked.map((user, i) => `
-                    <tr>
-                        <td class="p-3 font-extrabold">#${i + 1}</td>
-                        <td class="p-3 font-bold">${user.label}</td>
-                        <td class="p-3">${user.site}</td>
-                        <td class="p-3 font-extrabold text-[#0f172a]">${user.count} input</td>
-                        <td class="p-3 font-semibold">${user.totalLiter.toLocaleString('id-ID')} L</td>
-                    </tr>
-                `).join('');
-            };
-
-            document.addEventListener('DOMContentLoaded', function () {
-                if (readStorage(THEME_KEY, 'light') === 'dark') {
-                    applyTheme(true);
-                }
-
-                const logsBody = byId('logsTableBody');
-                if (logsBody && typeof MutationObserver !== 'undefined') {
-                    new MutationObserver(function () {
-                        if (!byId('view-topunit')?.classList.contains('hidden')) window.refreshTopUnits();
-                        if (!byId('view-topuser')?.classList.contains('hidden')) window.refreshTopUsers();
-                    }).observe(logsBody, { childList: true, subtree: true });
-                }
-            });
-        })();
-    </script>
 </body>
 </html>
