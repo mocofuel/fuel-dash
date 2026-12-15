@@ -25,9 +25,11 @@ const byId = (id) => document.getElementById(id);
 const fmtLiter = (val) => `${(Number(val) || 0).toLocaleString('id-ID')} L`;
 const normTx = (val) => (val || '').toString().trim().toUpperCase();
 const cleanSpaces = (val) => (val || '').toString().trim().replace(/\s+/g, ' ');
+const isMocoUser = () => currentUserProfile?.role === 'moco';
+const getAssignedSite = () => (!isMocoUser() ? (currentUserProfile?.site_name || null) : null);
 
 // ==========================================
-// 0. AUTHENTICATION & SESSION (SUPABASE AUTH)
+// 0. AUTHENTICATION, SESSION & ROLE PERMISSIONS
 // ==========================================
 function toggleLoginPasswordVisibility() {
     const input = byId('loginPassword');
@@ -57,11 +59,64 @@ function setLoginError(msg) {
     }
 }
 
+function normalizeProfile(raw, user) {
+    const emailPrefix = (user.email || '').split('@')[0].toUpperCase();
+    const username = (raw?.username || emailPrefix || 'USER').toUpperCase();
+    const role = raw?.role || (username === 'BIMA-MOCO' ? 'moco' : 'site');
+    const derivedSite = username.replace(/^BIMA-/, '');
+    const site_name = role === 'moco'
+        ? null
+        : (raw?.site_name || (SITES.includes(derivedSite) ? derivedSite : null));
+
+    return {
+        id: raw?.id || user.id,
+        username,
+        role,
+        site_name
+    };
+}
+
+function applyRolePermissions() {
+    const moco = isMocoUser();
+    const assignedSite = getAssignedSite();
+
+    const navMonthly = byId('nav-monthly');
+    if (navMonthly) navMonthly.classList.toggle('hidden', !moco);
+
+    if (!moco && !byId('view-monthly')?.classList.contains('hidden')) {
+        switchSection('dashboard');
+    }
+
+    const filterSiteEl = byId('filterSite');
+    if (filterSiteEl) {
+        if (moco) {
+            filterSiteEl.disabled = false;
+        } else if (assignedSite) {
+            filterSiteEl.value = assignedSite;
+            filterSiteEl.disabled = true;
+        }
+    }
+
+    const monthlyForm = byId('monthlyStockForm');
+    if (monthlyForm) {
+        monthlyForm.querySelectorAll('input, select, button').forEach((el) => {
+            el.disabled = !moco;
+        });
+    }
+}
+
 function showLoginScreen() {
     currentUserProfile = null;
     allLogs = [];
     currentlyFilteredLogs = [];
     monthlyPlans = [];
+
+    const filterSiteEl = byId('filterSite');
+    if (filterSiteEl) {
+        filterSiteEl.disabled = false;
+        filterSiteEl.value = 'ALL';
+    }
+
     setSidebarVisibility(false);
     byId('appShell')?.classList.add('hidden');
     byId('loginScreen')?.classList.remove('hidden');
@@ -84,6 +139,7 @@ function showAppShell(profile) {
         isAppInitialized = true;
     }
 
+    applyRolePermissions();
     fetchLogs();
     fetchMonthlyPlans();
 }
@@ -93,19 +149,13 @@ async function fetchUserProfile(user) {
         .from('user_profiles')
         .select('id, username, role, site_name')
         .eq('id', user.id)
-        .single();
+        .maybeSingle();
 
-    if (!error && data) return data;
+    if (error) {
+        console.error('Error fetchUserProfile:', error);
+    }
 
-    const emailPrefix = (user.email || '').split('@')[0].toUpperCase();
-    const isMoco = emailPrefix === 'BIMA-MOCO';
-    const siteMatch = emailPrefix.replace(/^BIMA-/, '');
-    return {
-        id: user.id,
-        username: emailPrefix || 'USER',
-        role: isMoco ? 'moco' : 'site',
-        site_name: isMoco ? null : (SITES.includes(siteMatch) ? siteMatch : null)
-    };
+    return normalizeProfile(data || null, user);
 }
 
 async function handleLoginSubmit(event) {
@@ -179,6 +229,10 @@ function toggleSidebar(forceState) {
 
 function switchSection(sectionName) {
     const target = SECTION_LABELS[sectionName] ? sectionName : 'dashboard';
+    if (target === 'monthly' && !isMocoUser()) {
+        return switchSection('dashboard');
+    }
+
     Object.keys(SECTION_LABELS).forEach((key) => {
         byId(`view-${key}`)?.classList.toggle('hidden', key !== target);
         byId(`nav-${key}`)?.classList.toggle('is-active', key === target);
@@ -261,7 +315,7 @@ function updateMonthlyPlanCard() {
     const remEl = byId('monthlyPlanRemaining');
     if (!remEl) return;
 
-    const selectedSite = byId('filterSite')?.value || 'ALL';
+    const selectedSite = getAssignedSite() || byId('filterSite')?.value || 'ALL';
     const { year, month } = getActiveYearAndMonth();
     const targetSites = selectedSite === 'ALL' ? SITES : [selectedSite];
 
@@ -313,7 +367,9 @@ function renderMonthlyPlansTable() {
             <td class="p-3 font-bold">${fmtLiter(row.base_plan_liter)}</td>
             <td class="p-3 text-slate-600">${row.notes || '-'}</td>
             <td class="p-3 text-center">
-                <button type="button" onclick="deleteMonthlyPlanRow('${row.id}')" class="btn-pill-anim px-3 py-1 bg-rose-50 text-rose-700 border border-rose-200 font-semibold">Hapus</button>
+                ${isMocoUser()
+                    ? `<button type="button" onclick="deleteMonthlyPlanRow('${row.id}')" class="btn-pill-anim px-3 py-1 bg-rose-50 text-rose-700 border border-rose-200 font-semibold">Hapus</button>`
+                    : '<span class="text-[11px] text-slate-400">Read-only</span>'}
             </td>
         </tr>
     `).join('');
@@ -337,6 +393,11 @@ async function fetchMonthlyPlans() {
 
 async function handleMonthlyStockSubmit(event) {
     event.preventDefault();
+    if (!isMocoUser()) {
+        alert('Hanya akun BIMA-MOCO yang dapat mengubah Monthly Plan.');
+        return;
+    }
+
     const period = byId('monthlyPeriod')?.value;
     const siteName = byId('monthlySite')?.value;
     const basePlan = parseFloat(byId('monthlyVolume')?.value || '0');
@@ -369,6 +430,11 @@ async function handleMonthlyStockSubmit(event) {
 
 async function deleteMonthlyPlanRow(id) {
     if (!id) return;
+    if (!isMocoUser()) {
+        alert('Hanya akun BIMA-MOCO yang dapat menghapus Monthly Plan.');
+        return;
+    }
+
     const { error } = await supabaseClient.from('monthly_fuel_plans').delete().eq('id', id);
     if (error) {
         alert('Gagal menghapus monthly plan: ' + error.message);
@@ -424,7 +490,12 @@ function resetDateFilter() {
 }
 
 function renderTable() {
-    const filterSiteVal = byId('filterSite').value;
+    const assignedSite = getAssignedSite();
+    const filterSiteVal = assignedSite || byId('filterSite').value;
+    if (assignedSite && byId('filterSite')) {
+        byId('filterSite').value = assignedSite;
+    }
+
     const filterShiftVal = byId('filterShift').value;
     const filterTxVal = byId('filterTx').value;
     const startDateVal = byId('startDate').value;
@@ -575,7 +646,7 @@ function getCurrentMonthLogs() {
     const now = new Date();
     const curYear = now.getFullYear();
     const curMonth = now.getMonth();
-    const selectedSite = byId('filterSite')?.value || 'ALL';
+    const selectedSite = getAssignedSite() || byId('filterSite')?.value || 'ALL';
 
     const monthLabel = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
     const periodText = `${monthLabel} (${selectedSite === 'ALL' ? 'All Site' : selectedSite})`;
@@ -775,7 +846,7 @@ function exportToExcel() {
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Fuel Logs");
 
-    const siteFilter = byId('filterSite').value;
+    const siteFilter = getAssignedSite() || byId('filterSite').value;
     XLSX.writeFile(workbook, `Fuel_Logs_${siteFilter}_${new Date().toISOString().split('T')[0]}.xlsx`);
 }
 
