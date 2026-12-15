@@ -407,14 +407,14 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- VIEW 3: TOP UNIT BOROS                                    -->
+        <!-- VIEW 3: TOP UNIT BOROS (BULAN BERJALAN)                   -->
         <!-- ========================================================= -->
         <section id="view-topunit" class="hidden space-y-6">
             <div class="ice-shell p-5 sm:p-6 space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/80">
                     <div>
                         <h2 class="text-sm sm:text-base font-extrabold text-[#0f172a] uppercase tracking-wider">Top Unit Boros</h2>
-                        <p class="text-xs text-[#5a677d] mt-0.5">Peringkat unit berdasarkan akumulasi pemakaian fuel (Liter) dari data transaksi aktif</p>
+                        <p class="text-xs text-[#5a677d] mt-0.5">Peringkat unit berdasarkan akumulasi pemakaian fuel (ISSUED) khusus bulan berjalan</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <button type="button" onclick="refreshTopUnits()" class="btn-pill-anim px-3.5 py-1.5 text-xs font-bold bg-[#14171f] text-white">Refresh Peringkat</button>
@@ -425,7 +425,7 @@
                 <div class="rounded-[22px] overflow-hidden border border-white/95 bg-gradient-to-r from-[#ede9fe]/45 via-white/95 to-[#dcfce7]/45">
                     <div class="px-5 py-3 border-b border-slate-200/75 flex items-center justify-between bg-white/80">
                         <h3 class="text-xs font-extrabold text-[#0f172a] uppercase tracking-wider">Peringkat Pemakaian Fuel per Unit</h3>
-                        <span class="text-[11px] font-semibold text-[#5a677d]">Otomatis dari Riwayat Transaksi</span>
+                        <span id="topUnitPeriodBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-[#0f172a] border border-slate-200/70">Bulan Berjalan</span>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs tabular-nums">
@@ -448,14 +448,14 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- VIEW 4: TOP INPUT USER                                    -->
+        <!-- VIEW 4: TOP INPUT USER (BULAN BERJALAN)                   -->
         <!-- ========================================================= -->
         <section id="view-topuser" class="hidden space-y-6">
             <div class="ice-shell p-5 sm:p-6 space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/80">
                     <div>
                         <h2 class="text-sm sm:text-base font-extrabold text-[#0f172a] uppercase tracking-wider">Top Input User</h2>
-                        <p class="text-xs text-[#5a677d] mt-0.5">Peringkat PIC / user berdasarkan jumlah input transaksi &amp; total liter tercatat</p>
+                        <p class="text-xs text-[#5a677d] mt-0.5">Peringkat PIC / user berdasarkan jumlah input transaksi &amp; total liter tercatat khusus bulan berjalan</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <button type="button" onclick="refreshTopUsers()" class="btn-pill-anim px-3.5 py-1.5 text-xs font-bold bg-[#14171f] text-white">Refresh Peringkat</button>
@@ -466,7 +466,7 @@
                 <div class="rounded-[22px] overflow-hidden border border-white/95 bg-gradient-to-r from-[#ede9fe]/45 via-white/95 to-[#dcfce7]/45">
                     <div class="px-5 py-3 border-b border-slate-200/75 flex items-center justify-between bg-white/80">
                         <h3 class="text-xs font-extrabold text-[#0f172a] uppercase tracking-wider">Peringkat Aktivitas Input per PIC / User</h3>
-                        <span class="text-[11px] font-semibold text-[#5a677d]">Otomatis dari Riwayat Transaksi</span>
+                        <span id="topUserPeriodBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-[#0f172a] border border-slate-200/70">Bulan Berjalan</span>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs tabular-nums">
