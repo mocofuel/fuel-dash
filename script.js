@@ -604,10 +604,9 @@ function exportToExcel() {
         return;
     }
 
-    const excelData = currentlyFilteredLogs.map((log, index) => {
+    const excelData = currentlyFilteredLogs.map((log) => {
         let tglStr = '-';
         let jamStr = '-';
-        let bulanStr = '-';
         let shiftStr = log.shift || '-';
 
         if (log.created_at) {
@@ -620,11 +619,9 @@ function exportToExcel() {
             tglStr = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: '2-digit' }).replace(/\./g, '-');
             const dOriginal = new Date(log.created_at);
             jamStr = dOriginal.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false });
-            bulanStr = d.toLocaleDateString('id-ID', { month: 'long' }).toUpperCase();
         }
 
         return {
-            "No": index + 1,
             "Site": log.site_name || '-',
             "Transaksi": normTx(log.receipt_issued) || '-',
             "Tanggal": tglStr,
@@ -635,11 +632,7 @@ function exportToExcel() {
             "Liter": log.fuel_amount || 0,
             "Fuel Storage": log.fuel_storage || '-',
             "Supply": "",
-            "Transfer": "",
-            "Driver": log.pic_name || '-',
-            "Fuelman": log.pic_name || '-',
-            "Workgroup": log.material_type || '-',
-            "Bulan": bulanStr
+            "Workgroup": log.material_type || '-'
         };
     });
 
