@@ -80,6 +80,7 @@ function applyRolePermissions() {
     const moco = isMocoUser();
     const assignedSite = getAssignedSite();
 
+    // Off-kan menu Input Monthly stok untuk akun site
     const navMonthly = byId('nav-monthly');
     if (navMonthly) navMonthly.classList.toggle('hidden', !moco);
 
@@ -87,16 +88,21 @@ function applyRolePermissions() {
         switchSection('dashboard');
     }
 
+    // Off-kan & kunci filter site untuk akun site karena sudah pasti sesuai site akun
     const filterSiteEl = byId('filterSite');
     if (filterSiteEl) {
+        const sitePillBox = filterSiteEl.closest('.ice-pill-control');
         if (moco) {
             filterSiteEl.disabled = false;
-        } else if (assignedSite) {
-            filterSiteEl.value = assignedSite;
+            if (sitePillBox) sitePillBox.classList.remove('hidden');
+        } else {
+            if (assignedSite) filterSiteEl.value = assignedSite;
             filterSiteEl.disabled = true;
+            if (sitePillBox) sitePillBox.classList.add('hidden');
         }
     }
 
+    // Kunci form monthly plan jika bukan moco
     const monthlyForm = byId('monthlyStockForm');
     if (monthlyForm) {
         monthlyForm.querySelectorAll('input, select, button').forEach((el) => {
@@ -113,6 +119,8 @@ function showLoginScreen() {
 
     const filterSiteEl = byId('filterSite');
     if (filterSiteEl) {
+        const sitePillBox = filterSiteEl.closest('.ice-pill-control');
+        if (sitePillBox) sitePillBox.classList.remove('hidden');
         filterSiteEl.disabled = false;
         filterSiteEl.value = 'ALL';
     }
@@ -491,7 +499,7 @@ function resetDateFilter() {
 
 function renderTable() {
     const assignedSite = getAssignedSite();
-    const filterSiteVal = assignedSite || byId('filterSite').value;
+    const filterSiteVal = assignedSite || byId('filterSite')?.value || 'ALL';
     if (assignedSite && byId('filterSite')) {
         byId('filterSite').value = assignedSite;
     }
