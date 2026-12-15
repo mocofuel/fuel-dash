@@ -21,6 +21,7 @@ let isSidebarOpen = false;
 const byId = (id) => document.getElementById(id);
 const fmtLiter = (val) => `${(Number(val) || 0).toLocaleString('id-ID')} L`;
 const normTx = (val) => (val || '').toString().trim().toUpperCase();
+const cleanSpaces = (val) => (val || '').toString().trim().replace(/\s+/g, ' ');
 
 // ==========================================
 // 1. SIDEBAR, NAVIGASI & THEME
@@ -111,7 +112,7 @@ function calcSiteMonthlyCycle(site, year, targetMonth) {
         basePlan = getBasePlan(site, year, m);
         effectivePlan = basePlan + carryover;
         remaining = effectivePlan - getIssuedForSiteMonth(site, year, m);
-        carryover = remaining; // sisa positif maupun minus terbawa ke bulan berikutnya (Jan-Des)
+        carryover = remaining;
     }
 
     return {
@@ -242,7 +243,7 @@ async function deleteMonthlyPlanRow(id) {
 }
 
 // ==========================================
-// 3. DATA UTAMA DASHBOARD (FUEL LOGS)
+// 3. DATA UTAMA DASHBOARD (BEBAS LIMIT 1000 BARIS)
 // ==========================================
 function setDefaultDate() {
     const today = new Date().toISOString().split('T')[0];
@@ -252,18 +253,31 @@ function setDefaultDate() {
 }
 
 async function fetchLogs() {
-    const { data, error } = await supabaseClient
-        .from('fuel_logs')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(1000);
+    const yearStart = `${new Date().getFullYear()}-01-01T00:00:00`;
+    const batchSize = 1000;
+    let from = 0;
+    let collected = [];
 
-    if (error) {
-        console.error("Error fetching logs:", error);
-        return;
+    while (true) {
+        const { data, error } = await supabaseClient
+            .from('fuel_logs')
+            .select('*')
+            .gte('created_at', yearStart)
+            .order('created_at', { ascending: false })
+            .range(from, from + batchSize - 1);
+
+        if (error) {
+            console.error("Error fetching logs:", error);
+            return;
+        }
+
+        if (!data || data.length === 0) break;
+        collected = collected.concat(data);
+        if (data.length < batchSize) break;
+        from += batchSize;
     }
 
-    allLogs = data || [];
+    allLogs = collected;
     renderTable();
 }
 
@@ -310,7 +324,6 @@ function renderTable() {
 
     byId('statCount').innerText = currentlyFilteredLogs.length;
 
-    // Statistik Jenis Transaksi Tersembunyi
     const txLabel = byId('statTxLabel');
     const txAmount = byId('statTxAmount');
     const filteredByTx = filterTxVal === 'ALL'
@@ -342,7 +355,6 @@ function renderTable() {
         : (remainingFuel > 0 ? 50 : 0);
     byId('tankFluid').style.height = `${visualHeight}%`;
 
-    // Update Sisa Monthly Plan Card
     updateMonthlyPlanCard();
 
     // Pagination
@@ -422,14 +434,34 @@ function nextPage() {
 }
 
 // ==========================================
-// 4. TOP UNIT BOROS & TOP INPUT USER
+// 4. TOP UNIT BOROS & TOP INPUT USER (KHUSUS BULAN BERJALAN)
 // ==========================================
+function getCurrentMonthLogs() {
+    const now = new Date();
+    const curYear = now.getFullYear();
+    const curMonth = now.getMonth();
+    const selectedSite = byId('filterSite')?.value || 'ALL';
+
+    const monthLabel = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+    const periodText = `${monthLabel} (${selectedSite === 'ALL' ? 'All Site' : selectedSite})`;
+    if (byId('topUnitPeriodBadge')) byId('topUnitPeriodBadge').textContent = periodText;
+    if (byId('topUserPeriodBadge')) byId('topUserPeriodBadge').textContent = periodText;
+
+    return allLogs.filter((row) => {
+        if (!row.created_at) return false;
+        const d = new Date(row.created_at);
+        const sameMonth = d.getFullYear() === curYear && d.getMonth() === curMonth;
+        const sameSite = selectedSite === 'ALL' || row.site_name === selectedSite;
+        return sameMonth && sameSite;
+    });
+}
+
 function buildRanking(rows, getLabel, compareFn) {
     const map = new Map();
     rows.forEach((row) => {
         const label = getLabel(row);
         if (!label) return;
-        const site = row.site_name || '-';
+        const site = cleanSpaces(row.site_name) || '-';
         const key = `${label}__${site}`;
         const prev = map.get(key) || { label, site, count: 0, totalLiter: 0 };
         prev.count += 1;
@@ -443,11 +475,15 @@ function refreshTopUnits() {
     const targetBody = byId('topUnitTableBody');
     if (!targetBody) return;
 
-    const issued = currentlyFilteredLogs.filter((r) => normTx(r.receipt_issued) === 'ISSUED');
-    const source = issued.length ? issued : currentlyFilteredLogs;
+    const monthLogs = getCurrentMonthLogs();
+    const issuedLogs = monthLogs.filter((r) => normTx(r.receipt_issued) === 'ISSUED');
+
     const ranked = buildRanking(
-        source,
-        (r) => (r.no_unit && r.no_unit !== '-' ? r.no_unit.trim() : null),
+        issuedLogs,
+        (r) => {
+            const unit = cleanSpaces(r.no_unit);
+            return unit && unit !== '-' ? unit : null;
+        },
         (a, b) => b.totalLiter - a.totalLiter
     );
 
@@ -461,16 +497,20 @@ function refreshTopUnits() {
                 <td class="p-3 font-extrabold text-[#0f172a]">${fmtLiter(u.totalLiter)}</td>
             </tr>
         `).join('')
-        : '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data transaksi unit untuk dihitung.</td></tr>';
+        : '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data ISSUED unit pada bulan berjalan.</td></tr>';
 }
 
 function refreshTopUsers() {
     const targetBody = byId('topUserTableBody');
     if (!targetBody) return;
 
+    const monthLogs = getCurrentMonthLogs();
     const ranked = buildRanking(
-        currentlyFilteredLogs,
-        (r) => (r.pic_name && r.pic_name !== '-' ? r.pic_name.trim() : 'Tanpa PIC'),
+        monthLogs,
+        (r) => {
+            const pic = cleanSpaces(r.pic_name);
+            return pic && pic !== '-' ? pic : 'Tanpa PIC';
+        },
         (a, b) => b.count - a.count || b.totalLiter - a.totalLiter
     );
 
@@ -484,7 +524,7 @@ function refreshTopUsers() {
                 <td class="p-3 font-semibold">${fmtLiter(u.totalLiter)}</td>
             </tr>
         `).join('')
-        : '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data input user pada transaksi.</td></tr>';
+        : '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data input user pada bulan berjalan.</td></tr>';
 }
 
 // ==========================================
