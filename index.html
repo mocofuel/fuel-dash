@@ -17,7 +17,9 @@
 </head>
 <body class="antialiased min-h-screen pb-10">
 
-    <!-- LAYAR LOGIN (BIMA-MOCO / BIMA-<SITE>) -->
+    <!-- ========================================================= -->
+    <!-- LAYAR LOGIN (BIMA-MOCO / BIMA-<SITE>)                     -->
+    <!-- ========================================================= -->
     <section id="loginScreen" class="min-h-screen flex items-center justify-center px-4 py-10">
         <div class="ice-shell w-full max-w-md p-6 sm:p-8 space-y-6">
             <div class="flex items-center space-x-3">
@@ -26,51 +28,63 @@
                 </div>
                 <div>
                     <p class="text-[10px] font-extrabold uppercase tracking-widest text-[#5a677d]">PT Bima Nusa Internasional</p>
-                    <h1 class="text-base sm:text-lg font-extrabold text-[#0f172a] tracking-tight">Fuel Monitoring Login</h1>
+                    <h1 class="text-base sm:text-lg font-extrabold text-[#0f172a] tracking-tight">Login Fuel Monitoring</h1>
                 </div>
             </div>
 
             <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4 text-xs">
-                <div class="ice-card p-3.5">
-                    <label for="loginUsername" class="block font-bold text-[#5a677d] uppercase tracking-wider mb-1.5">Username Akun</label>
+                <div>
+                    <label for="loginUsername" class="block font-bold text-[#0f172a] mb-1.5">Username</label>
                     <input
                         type="text"
                         id="loginUsername"
-                        placeholder="Contoh: BIMA-MOCO atau BIMA-KBB"
+                        placeholder="Masukkan username (misal: BIMA-MOCO atau BIMA-KBB)"
                         autocomplete="username"
                         required
-                        class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none text-[#0f172a] font-semibold uppercase"
+                        class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 outline-none focus:border-[#14171f] text-[#0f172a] font-medium"
                     >
                 </div>
 
-                <div class="ice-card p-3.5">
-                    <label for="loginPassword" class="block font-bold text-[#5a677d] uppercase tracking-wider mb-1.5">Password</label>
-                    <input
-                        type="password"
-                        id="loginPassword"
-                        placeholder="Masukkan password"
-                        autocomplete="current-password"
-                        required
-                        class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none text-[#0f172a] font-semibold"
-                    >
+                <div>
+                    <label for="loginPassword" class="block font-bold text-[#0f172a] mb-1.5">Password</label>
+                    <div class="relative flex items-center">
+                        <input
+                            type="password"
+                            id="loginPassword"
+                            placeholder="Masukkan password"
+                            autocomplete="current-password"
+                            required
+                            class="w-full bg-white border border-slate-200 rounded-xl pl-3.5 pr-16 py-2.5 outline-none focus:border-[#14171f] text-[#0f172a] font-medium"
+                        >
+                        <button
+                            type="button"
+                            id="togglePasswordBtn"
+                            onclick="toggleLoginPasswordVisibility()"
+                            class="absolute right-2.5 px-2 py-1 rounded-lg text-[11px] font-bold text-[#5a677d] hover:text-[#0f172a] hover:bg-slate-100 transition"
+                        >
+                            Show
+                        </button>
+                    </div>
                 </div>
 
                 <p id="loginErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></p>
 
                 <button type="submit" id="loginSubmitBtn" class="group btn-pill-anim w-full py-3 px-5 bg-[#14171f] hover:bg-[#232836] text-white text-xs font-bold flex items-center justify-between shadow-sm">
-                    <span>Masuk ke Sistem</span>
+                    <span>Masuk</span>
                     <span class="btn-arrow-icon text-slate-300">&rarr;</span>
                 </button>
             </form>
 
-            <div class="pt-2 border-t border-slate-200/75 text-[11px] text-[#5a677d] flex items-center justify-between">
-                <span>Akses MOCO &amp; Per Site</span>
-                <span class="font-bold text-[#0f172a]">Supabase Auth</span>
+            <div class="pt-3 border-t border-slate-200/75 text-[11px] text-[#5a677d] flex items-center justify-between">
+                <span>Fuel Monitoring System</span>
+                <span class="font-semibold text-[#0f172a]">HO &amp; Site Access</span>
             </div>
         </div>
     </section>
 
-    <!-- WRAPPER APLIKASI SETELAH LOGIN -->
+    <!-- ========================================================= -->
+    <!-- WRAPPER APLIKASI SETELAH LOGIN                            -->
+    <!-- ========================================================= -->
     <div id="appShell" class="hidden">
 
         <!-- Top Floating Pill Header -->
@@ -546,121 +560,121 @@
 
         </main>
 
-        <!-- Evidence Modal -->
-        <div id="imageModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-            <div class="ice-shell max-w-2xl w-full p-5 sm:p-6 relative shadow-2xl">
-                <button onclick="closeModal()" class="btn-pill-anim absolute top-4 right-4 w-8 h-8 flex items-center justify-center bg-white border border-slate-200 text-slate-500 hover:text-red-600 font-bold">✕</button>
-                <h3 class="text-xs font-extrabold text-[#0f172a] uppercase tracking-wider mb-4 pb-2.5 border-b border-slate-200/80">Evidence Transaksi</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="ice-card p-3">
-                        <p class="text-xs font-semibold text-[#5a677d] mb-2">Evidence HM Unit</p>
-                        <img id="modalImgHM" src="" class="w-full h-56 object-cover rounded-xl border border-slate-200 bg-slate-50" alt="Foto HM">
-                    </div>
-                    <div class="ice-card p-3">
-                        <p class="text-xs font-semibold text-[#5a677d] mb-2">Evidence Liter</p>
-                        <img id="modalImgLiter" src="" class="w-full h-56 object-cover rounded-xl border border-slate-200 bg-slate-50" alt="Foto Liter">
-                    </div>
+    </div>
+
+    <!-- Evidence Modal -->
+    <div id="imageModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="ice-shell max-w-2xl w-full p-5 sm:p-6 relative shadow-2xl">
+            <button onclick="closeModal()" class="btn-pill-anim absolute top-4 right-4 w-8 h-8 flex items-center justify-center bg-white border border-slate-200 text-slate-500 hover:text-red-600 font-bold">✕</button>
+            <h3 class="text-xs font-extrabold text-[#0f172a] uppercase tracking-wider mb-4 pb-2.5 border-b border-slate-200/80">Evidence Transaksi</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="ice-card p-3">
+                    <p class="text-xs font-semibold text-[#5a677d] mb-2">Evidence HM Unit</p>
+                    <img id="modalImgHM" src="" class="w-full h-56 object-cover rounded-xl border border-slate-200 bg-slate-50" alt="Foto HM">
+                </div>
+                <div class="ice-card p-3">
+                    <p class="text-xs font-semibold text-[#5a677d] mb-2">Evidence Liter</p>
+                    <img id="modalImgLiter" src="" class="w-full h-56 object-cover rounded-xl border border-slate-200 bg-slate-50" alt="Foto Liter">
                 </div>
             </div>
         </div>
-
-        <!-- Edit Modal -->
-        <div id="editModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-            <div class="ice-shell max-w-lg w-full p-6 relative shadow-2xl max-h-[90vh] overflow-y-auto">
-                <button onclick="closeEditModal()" class="btn-pill-anim absolute top-4 right-4 w-8 h-8 flex items-center justify-center bg-white border border-slate-200 text-slate-500 hover:text-red-600 font-bold">✕</button>
-                <h3 class="text-sm font-extrabold text-[#0f172a] uppercase tracking-wider mb-4 pb-2.5 border-b border-slate-200/80">Edit Data Transaksi</h3>
-
-                <form id="editForm" onsubmit="handleUpdate(event)" class="space-y-4 text-xs">
-                    <input type="hidden" id="editId">
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block font-semibold text-[#0f172a] mb-1">Site</label>
-                            <select id="editSiteName" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
-                                <option value="SSB">SSB</option>
-                                <option value="KBB">KBB</option>
-                                <option value="IWACO">IWACO</option>
-                                <option value="KDC">KDC</option>
-                                <option value="LIM">LIM</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block font-semibold text-[#0f172a] mb-1">Shift</label>
-                            <select id="editShift" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
-                                <option value="Day">Day</option>
-                                <option value="Night">Night</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block font-semibold text-[#0f172a] mb-1">Storage</label>
-                            <input type="text" id="editFuelStorage" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
-                        </div>
-                        <div>
-                            <label class="block font-semibold text-[#0f172a] mb-1">Transaction</label>
-                            <select id="editReceiptIssued" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
-                                <option value="ISSUED">ISSUED</option>
-                                <option value="RECEIPT">RECEIPT</option>
-                                <option value="TRANSFER INTERN">TRANSFER INTERN</option>
-                                <option value="TRANSFER SITE">TRANSFER SITE</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block font-semibold text-[#0f172a] mb-1">No Unit</label>
-                            <input type="text" id="editNoUnit" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
-                        </div>
-                        <div>
-                            <label class="block font-semibold text-[#0f172a] mb-1">Keterangan Unit</label>
-                            <input type="text" id="editKeteranganUnit" placeholder="Khusus SSB..." class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block font-semibold text-[#0f172a] mb-1">Material Type</label>
-                            <input type="text" id="editMaterialType" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
-                        </div>
-                        <div>
-                            <label class="block font-semibold text-[#0f172a] mb-1">Jumlah (Liter)</label>
-                            <input type="number" step="any" id="editFuelAmount" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block font-semibold text-[#0f172a] mb-1">HM Unit</label>
-                            <input type="text" id="editHmFuelTruck" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
-                        </div>
-                        <div>
-                            <label class="block font-semibold text-[#0f172a] mb-1">No Voucher</label>
-                            <input type="text" id="editNoVoucher" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block font-semibold text-[#0f172a] mb-1">PIC Name</label>
-                        <input type="text" id="editPicName" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
-                    </div>
-
-                    <div class="flex justify-end space-x-2 pt-3 border-t border-slate-200/80">
-                        <button type="button" onclick="closeEditModal()" class="btn-pill-anim px-4 py-2 bg-white border border-slate-200 text-slate-600 font-semibold">Batal</button>
-                        <button type="submit" class="group btn-pill-anim px-5 py-2 bg-[#14171f] text-white font-bold flex items-center space-x-1.5">
-                            <span>Simpan Perubahan</span>
-                            <span class="btn-arrow-icon">&rarr;</span>
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <!-- JavaScript Logic Lengkap -->
-        <script src="./script.js"></script>
-
     </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="ice-shell max-w-lg w-full p-6 relative shadow-2xl max-h-[90vh] overflow-y-auto">
+            <button onclick="closeEditModal()" class="btn-pill-anim absolute top-4 right-4 w-8 h-8 flex items-center justify-center bg-white border border-slate-200 text-slate-500 hover:text-red-600 font-bold">✕</button>
+            <h3 class="text-sm font-extrabold text-[#0f172a] uppercase tracking-wider mb-4 pb-2.5 border-b border-slate-200/80">Edit Data Transaksi</h3>
+
+            <form id="editForm" onsubmit="handleUpdate(event)" class="space-y-4 text-xs">
+                <input type="hidden" id="editId">
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-[#0f172a] mb-1">Site</label>
+                        <select id="editSiteName" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
+                            <option value="SSB">SSB</option>
+                            <option value="KBB">KBB</option>
+                            <option value="IWACO">IWACO</option>
+                            <option value="KDC">KDC</option>
+                            <option value="LIM">LIM</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-[#0f172a] mb-1">Shift</label>
+                        <select id="editShift" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
+                            <option value="Day">Day</option>
+                            <option value="Night">Night</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-[#0f172a] mb-1">Storage</label>
+                        <input type="text" id="editFuelStorage" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-[#0f172a] mb-1">Transaction</label>
+                        <select id="editReceiptIssued" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
+                            <option value="ISSUED">ISSUED</option>
+                            <option value="RECEIPT">RECEIPT</option>
+                            <option value="TRANSFER INTERN">TRANSFER INTERN</option>
+                            <option value="TRANSFER SITE">TRANSFER SITE</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-[#0f172a] mb-1">No Unit</label>
+                        <input type="text" id="editNoUnit" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-[#0f172a] mb-1">Keterangan Unit</label>
+                        <input type="text" id="editKeteranganUnit" placeholder="Khusus SSB..." class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-[#0f172a] mb-1">Material Type</label>
+                        <input type="text" id="editMaterialType" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-[#0f172a] mb-1">Jumlah (Liter)</label>
+                        <input type="number" step="any" id="editFuelAmount" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-[#0f172a] mb-1">HM Unit</label>
+                        <input type="text" id="editHmFuelTruck" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-[#0f172a] mb-1">No Voucher</label>
+                        <input type="text" id="editNoVoucher" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-[#0f172a] mb-1">PIC Name</label>
+                    <input type="text" id="editPicName" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
+                </div>
+
+                <div class="flex justify-end space-x-2 pt-3 border-t border-slate-200/80">
+                    <button type="button" onclick="closeEditModal()" class="btn-pill-anim px-4 py-2 bg-white border border-slate-200 text-slate-600 font-semibold">Batal</button>
+                    <button type="submit" class="group btn-pill-anim px-5 py-2 bg-[#14171f] text-white font-bold flex items-center space-x-1.5">
+                        <span>Simpan Perubahan</span>
+                        <span class="btn-arrow-icon">&rarr;</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic Lengkap -->
+    <script src="./script.js"></script>
 </body>
 </html>
