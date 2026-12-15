@@ -3,6 +3,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_wvWDN6r6liOQnX5OGaOiPw_hdPx6dxU";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const SITES = ['SSB', 'KBB', 'IWACO', 'KDC', 'LIM'];
+const AUTH_EMAIL_DOMAIN = 'fuel.local';
 const THEME_KEY = 'bni_fuel_theme_mode_v1';
 const SECTION_LABELS = {
     dashboard: 'Dashboard',
@@ -17,11 +18,151 @@ let monthlyPlans = [];
 let currentPage = 1;
 let rowsPerPage = 30;
 let isSidebarOpen = false;
+let currentUserProfile = null;
+let isAppInitialized = false;
 
 const byId = (id) => document.getElementById(id);
 const fmtLiter = (val) => `${(Number(val) || 0).toLocaleString('id-ID')} L`;
 const normTx = (val) => (val || '').toString().trim().toUpperCase();
 const cleanSpaces = (val) => (val || '').toString().trim().replace(/\s+/g, ' ');
+
+// ==========================================
+// 0. AUTHENTICATION & SESSION (SUPABASE AUTH)
+// ==========================================
+function toggleLoginPasswordVisibility() {
+    const input = byId('loginPassword');
+    const btn = byId('togglePasswordBtn');
+    if (!input) return;
+
+    const isHidden = input.type === 'password';
+    input.type = isHidden ? 'text' : 'password';
+    if (btn) btn.textContent = isHidden ? 'Hide' : 'Show';
+}
+
+function usernameToAuthEmail(rawUsername) {
+    const clean = (rawUsername || '').trim().toLowerCase();
+    if (!clean) return '';
+    return clean.includes('@') ? clean : `${clean}@${AUTH_EMAIL_DOMAIN}`;
+}
+
+function setLoginError(msg) {
+    const el = byId('loginErrorMsg');
+    if (!el) return;
+    if (msg) {
+        el.textContent = msg;
+        el.classList.remove('hidden');
+    } else {
+        el.textContent = '';
+        el.classList.add('hidden');
+    }
+}
+
+function showLoginScreen() {
+    currentUserProfile = null;
+    allLogs = [];
+    currentlyFilteredLogs = [];
+    monthlyPlans = [];
+    setSidebarVisibility(false);
+    byId('appShell')?.classList.add('hidden');
+    byId('loginScreen')?.classList.remove('hidden');
+}
+
+function showAppShell(profile) {
+    currentUserProfile = profile;
+    byId('loginScreen')?.classList.add('hidden');
+    byId('appShell')?.classList.remove('hidden');
+
+    const infoEl = byId('sidebarSessionInfo');
+    if (infoEl && profile) {
+        infoEl.textContent = profile.role === 'moco'
+            ? `${profile.username} • HO / All Site`
+            : `${profile.username} • Site ${profile.site_name || '-'}`;
+    }
+
+    if (!isAppInitialized) {
+        setDefaultDate();
+        isAppInitialized = true;
+    }
+
+    fetchLogs();
+    fetchMonthlyPlans();
+}
+
+async function fetchUserProfile(user) {
+    const { data, error } = await supabaseClient
+        .from('user_profiles')
+        .select('id, username, role, site_name')
+        .eq('id', user.id)
+        .single();
+
+    if (!error && data) return data;
+
+    const emailPrefix = (user.email || '').split('@')[0].toUpperCase();
+    const isMoco = emailPrefix === 'BIMA-MOCO';
+    const siteMatch = emailPrefix.replace(/^BIMA-/, '');
+    return {
+        id: user.id,
+        username: emailPrefix || 'USER',
+        role: isMoco ? 'moco' : 'site',
+        site_name: isMoco ? null : (SITES.includes(siteMatch) ? siteMatch : null)
+    };
+}
+
+async function handleLoginSubmit(event) {
+    event.preventDefault();
+    setLoginError('');
+
+    const rawUsername = (byId('loginUsername')?.value || '').trim();
+    const passwordInput = byId('loginPassword')?.value || '';
+    const btn = byId('loginSubmitBtn');
+
+    if (!rawUsername || !passwordInput) {
+        setLoginError('Username dan password wajib diisi.');
+        return;
+    }
+
+    if (btn) btn.disabled = true;
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: usernameToAuthEmail(rawUsername),
+        password: passwordInput
+    });
+
+    if (btn) btn.disabled = false;
+
+    if (error || !data?.user) {
+        setLoginError('Login gagal. Periksa kembali username dan password Anda.');
+        return;
+    }
+
+    const profile = await fetchUserProfile(data.user);
+    if (byId('loginPassword')) byId('loginPassword').value = '';
+    showAppShell(profile);
+}
+
+async function handleLogoutAction() {
+    await supabaseClient.auth.signOut();
+    showLoginScreen();
+}
+
+async function initAuthSession() {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (session?.user) {
+        const profile = await fetchUserProfile(session.user);
+        showAppShell(profile);
+    } else {
+        showLoginScreen();
+    }
+
+    supabaseClient.auth.onAuthStateChange(async (event, authSession) => {
+        if (event === 'SIGNED_OUT' || !authSession?.user) {
+            showLoginScreen();
+        } else if (event === 'SIGNED_IN' && !currentUserProfile) {
+            const profile = await fetchUserProfile(authSession.user);
+            showAppShell(profile);
+        }
+    });
+}
 
 // ==========================================
 // 1. SIDEBAR, NAVIGASI & THEME
@@ -65,12 +206,6 @@ function toggleDarkMode() {
     const nextDark = !document.body.classList.contains('dark-mode');
     applyTheme(nextDark);
     try { localStorage.setItem(THEME_KEY, nextDark ? 'dark' : 'light'); } catch (_) {}
-}
-
-function handleLogoutAction() {
-    const statusEl = byId('sidebarSessionInfo');
-    if (statusEl) statusEl.textContent = 'Menunggu setup Auth per site';
-    alert('Tombol Log Out siap digunakan. Akan terhubung otomatis begitu sistem login akun per site & HO (Supabase Auth) diaktifkan.');
 }
 
 // ==========================================
@@ -658,11 +793,10 @@ try {
     if (localStorage.getItem(THEME_KEY) === 'dark') applyTheme(true);
 } catch (_) {}
 
-setDefaultDate();
-fetchLogs();
-fetchMonthlyPlans();
+initAuthSession();
 
 setInterval(() => {
+    if (!currentUserProfile) return;
     fetchLogs();
     fetchMonthlyPlans();
 }, 30000);
