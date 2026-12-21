@@ -452,17 +452,33 @@ async function deleteMonthlyPlanRow(id) {
 }
 
 // ==========================================
-// 3. DATA UTAMA DASHBOARD (BEBAS LIMIT 1000 BARIS)
+// 3. DATA UTAMA DASHBOARD (BEBAS LIMIT 1000 BARIS & BEBAS BATAS TAHUN)
 // ==========================================
+function getLocalDateInputValue(dateObj = new Date()) {
+    const year = dateObj.getFullYear();
+    const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const day = String(dateObj.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+function parseLocalDayBoundary(dateStr, isEndOfDay = false) {
+    if (!dateStr) return null;
+    const parts = dateStr.split('-').map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return null;
+    const [year, month, day] = parts;
+    return isEndOfDay
+        ? new Date(year, month - 1, day, 23, 59, 59, 999)
+        : new Date(year, month - 1, day, 0, 0, 0, 0);
+}
+
 function setDefaultDate() {
-    const today = new Date().toISOString().split('T')[0];
+    const today = getLocalDateInputValue(new Date());
     if (byId('startDate')) byId('startDate').value = today;
     if (byId('endDate')) byId('endDate').value = today;
     if (byId('monthlyPeriod')) byId('monthlyPeriod').value = today.slice(0, 7);
 }
 
 async function fetchLogs() {
-    const yearStart = `${new Date().getFullYear()}-01-01T00:00:00`;
     const batchSize = 1000;
     let from = 0;
     let collected = [];
@@ -471,7 +487,6 @@ async function fetchLogs() {
         const { data, error } = await supabaseClient
             .from('fuel_logs')
             .select('*')
-            .gte('created_at', yearStart)
             .order('created_at', { ascending: false })
             .range(from, from + batchSize - 1);
 
@@ -510,6 +525,9 @@ function renderTable() {
     const endDateVal = byId('endDate').value;
     const tbody = byId('logsTableBody');
 
+    const startBoundary = parseLocalDayBoundary(startDateVal, false);
+    const endBoundary = parseLocalDayBoundary(endDateVal, true);
+
     byId('statActiveSite').innerText = filterSiteVal === 'ALL' ? 'ALL SITE' : filterSiteVal;
 
     currentlyFilteredLogs = allLogs.filter((item) => {
@@ -520,17 +538,17 @@ function renderTable() {
         const matchTx = filterTxVal === 'ALL' || txType === filterTxVal;
 
         let matchDate = true;
-        if (item.created_at) {
-            const itemDate = new Date(item.created_at);
-            if (startDateVal) {
-                const start = new Date(startDateVal);
-                start.setHours(0, 0, 0, 0);
-                if (itemDate < start) matchDate = false;
-            }
-            if (endDateVal) {
-                const end = new Date(endDateVal);
-                end.setHours(23, 59, 59, 999);
-                if (itemDate > end) matchDate = false;
+        if (startBoundary || endBoundary) {
+            if (!item.created_at) {
+                matchDate = false;
+            } else {
+                const itemDate = new Date(item.created_at);
+                if (isNaN(itemDate.getTime())) {
+                    matchDate = false;
+                } else {
+                    if (startBoundary && itemDate < startBoundary) matchDate = false;
+                    if (endBoundary && itemDate > endBoundary) matchDate = false;
+                }
             }
         }
         return matchSite && matchShift && matchTx && matchDate;
@@ -813,12 +831,22 @@ async function handleUpdate(e) {
 }
 
 function exportToExcel() {
-    if (!currentlyFilteredLogs.length) {
+    const startDateVal = byId('startDate')?.value || '';
+    const endDateVal = byId('endDate')?.value || '';
+    const siteFilter = getAssignedSite() || byId('filterSite')?.value || 'ALL';
+    const shiftFilter = byId('filterShift')?.value || 'ALL';
+    const txFilter = byId('filterTx')?.value || 'ALL';
+
+    const rowsToExport = (!startDateVal && !endDateVal && siteFilter === 'ALL' && shiftFilter === 'ALL' && txFilter === 'ALL')
+        ? allLogs
+        : currentlyFilteredLogs;
+
+    if (!rowsToExport.length) {
         alert("Tidak ada data untuk diexport!");
         return;
     }
 
-    const excelData = currentlyFilteredLogs.map((log) => {
+    const excelData = rowsToExport.map((log) => {
         let tglStr = '-';
         let jamStr = '-';
         let shiftStr = log.shift || '-';
@@ -854,8 +882,7 @@ function exportToExcel() {
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Fuel Logs");
 
-    const siteFilter = getAssignedSite() || byId('filterSite').value;
-    XLSX.writeFile(workbook, `Fuel_Logs_${siteFilter}_${new Date().toISOString().split('T')[0]}.xlsx`);
+    XLSX.writeFile(workbook, `Fuel_Logs_${siteFilter}_${getLocalDateInputValue(new Date())}.xlsx`);
 }
 
 // ==========================================
