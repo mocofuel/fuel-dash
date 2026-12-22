@@ -20,22 +20,65 @@ body {
 }
 
 /* =========================================================
-   LOGIN SPLIT-SCREEN INDUSTRIAL
+   LOGIN SPLIT-SCREEN INDUSTRIAL + BACKGROUND SLIDESHOW
    ========================================================= */
 .bima-login-shell {
+  position: relative;
   min-height: 100vh;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background:
-    radial-gradient(circle at 12% 18%, rgba(217, 119, 6, 0.14), transparent 42%),
-    radial-gradient(circle at 88% 82%, rgba(15, 23, 42, 0.08), transparent 45%),
-    #eef2f6;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: #0f172a;
+}
+
+.bima-bg-slideshow {
+  position: absolute;
+  inset: -24px;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.bima-bg-slideshow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.58), rgba(15, 23, 42, 0.38));
+  pointer-events: none;
+}
+
+.bima-bg-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  filter: blur(8px) saturate(1.05);
+  transform: scale(1.05);
+  animation: bimaSlideFade 24s infinite ease-in-out;
+  will-change: opacity, transform;
+}
+
+.bima-bg-slide:nth-child(1) { animation-delay: 0s; }
+.bima-bg-slide:nth-child(2) { animation-delay: 6s; }
+.bima-bg-slide:nth-child(3) { animation-delay: 12s; }
+.bima-bg-slide:nth-child(4) { animation-delay: 18s; }
+
+@keyframes bimaSlideFade {
+  0%   { opacity: 0; transform: scale(1.05); }
+  6%   { opacity: 1; transform: scale(1.07); }
+  25%  { opacity: 1; transform: scale(1.1); }
+  31%  { opacity: 0; transform: scale(1.11); }
+  100% { opacity: 0; transform: scale(1.05); }
 }
 
 .bima-login-grid {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 1040px;
   min-height: 600px;
@@ -45,7 +88,7 @@ body {
   border: 1px solid #cbd5e1;
   border-radius: 24px;
   overflow: hidden;
-  box-shadow: 0 28px 60px -24px rgba(15, 23, 42, 0.22);
+  box-shadow: 0 28px 60px -24px rgba(15, 23, 42, 0.38);
 }
 
 .bima-login-brand {
