@@ -14,8 +14,15 @@
 </head>
 <body class="antialiased min-h-screen pb-10">
 
-    <!-- LAYAR LOGIN (SPLIT-SCREEN INDUSTRIAL) -->
+    <!-- LAYAR LOGIN (SPLIT-SCREEN INDUSTRIAL + BACKGROUND SLIDESHOW) -->
     <section id="loginScreen" class="bima-login-shell">
+        <div class="bima-bg-slideshow" aria-hidden="true">
+            <div class="bima-bg-slide" style="background-image: url('./bg-site-1.JPG');"></div>
+            <div class="bima-bg-slide" style="background-image: url('./bg-site-2.JPG');"></div>
+            <div class="bima-bg-slide" style="background-image: url('./bg-site-3.JPG');"></div>
+            <div class="bima-bg-slide" style="background-image: url('./bg-site-4.JPG');"></div>
+        </div>
+
         <div class="bima-login-grid">
             <aside class="bima-login-brand">
                 <div class="bima-brand-top">
@@ -187,7 +194,6 @@
                                     </div>
                                     <p id="tankVolume" class="text-xl sm:text-2xl font-extrabold text-[#0f172a] tabular-nums truncate mt-1">0 L</p>
                                     <p class="text-[10px] text-[#5a677d] truncate mt-0.5">calculated automatically</p>
-
                                 </div>
                             </div>
 
