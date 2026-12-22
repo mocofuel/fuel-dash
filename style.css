@@ -57,7 +57,7 @@ body {
   background-position: center;
   background-repeat: no-repeat;
   opacity: 0;
-  filter: blur(8px) saturate(1.05);
+  filter: blur(3px) saturate(1.05);
   transform: scale(1.05);
   animation: bimaSlideFade 24s infinite ease-in-out;
   will-change: opacity, transform;
