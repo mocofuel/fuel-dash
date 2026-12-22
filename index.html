@@ -4,90 +4,83 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fuel Monitoring System - PT Bima Nusa Internasional</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Supabase JS -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <!-- SheetJS -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <!-- Custom Stylesheet -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./style.css">
 </head>
 <body class="antialiased min-h-screen pb-10">
 
-    <!-- ========================================================= -->
-    <!-- LAYAR LOGIN (BIMA-MOCO / BIMA-<SITE>)                     -->
-    <!-- ========================================================= -->
-    <section id="loginScreen" class="min-h-screen flex items-center justify-center px-4 py-10">
-        <div class="ice-shell w-full max-w-md p-6 sm:p-8 space-y-6">
-            <div class="flex items-center space-x-3">
-                <div class="w-11 h-11 rounded-2xl bg-white border border-slate-200/80 p-1.5 flex items-center justify-center shadow-2xs flex-shrink-0">
-                    <img src="./logo.png" alt="Logo" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='logo.PNG';">
-                </div>
-                <div>
-                    <p class="text-[10px] font-extrabold uppercase tracking-widest text-[#5a677d]">PT Bima Nusa Internasional</p>
-                    <h1 class="text-base sm:text-lg font-extrabold text-[#0f172a] tracking-tight">Fuel Monitoring System</h1>
-                </div>
-            </div>
-
-            <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4 text-xs">
-                <div>
-                    <label for="loginUsername" class="block font-bold text-[#0f172a] mb-1.5">Username</label>
-                    <input
-                        type="text"
-                        id="loginUsername"
-                        placeholder="Masukkan username (misal: BIMA-MOCO atau BIMA-KBB)"
-                        autocomplete="username"
-                        required
-                        class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 outline-none focus:border-[#14171f] text-[#0f172a] font-medium"
-                    >
-                </div>
-
-                <div>
-                    <label for="loginPassword" class="block font-bold text-[#0f172a] mb-1.5">Password</label>
-                    <div class="relative flex items-center">
-                        <input
-                            type="password"
-                            id="loginPassword"
-                            placeholder="Masukkan password"
-                            autocomplete="current-password"
-                            required
-                            class="w-full bg-white border border-slate-200 rounded-xl pl-3.5 pr-16 py-2.5 outline-none focus:border-[#14171f] text-[#0f172a] font-medium"
-                        >
-                        <button
-                            type="button"
-                            id="togglePasswordBtn"
-                            onclick="toggleLoginPasswordVisibility()"
-                            class="absolute right-2.5 px-2 py-1 rounded-lg text-[11px] font-bold text-[#5a677d] hover:text-[#0f172a] hover:bg-slate-100 transition"
-                        >
-                            Show
-                        </button>
+    <!-- LAYAR LOGIN (SPLIT-SCREEN INDUSTRIAL) -->
+    <section id="loginScreen" class="bima-login-shell">
+        <div class="bima-login-grid">
+            <aside class="bima-login-brand">
+                <div class="bima-brand-top">
+                    <div class="bima-logo-mark">
+                        <img src="./logo.png" alt="Logo" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='logo.PNG';">
+                    </div>
+                    <div>
+                        <p class="bima-company">PT Bima Nusa Internasional</p>
+                        <p class="bima-system-tag">Fuel Monitoring System</p>
                     </div>
                 </div>
 
-                <p id="loginErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></p>
+                <div class="bima-brand-copy">
+                    <h1>Kontrol distribusi solar antar-site dalam satu panel terpusat.</h1>
+                    <p>Akses terpisah antara HO (<code>BIMA-MOCO</code>) dan operasional site dengan validasi sesi serta bukti foto terintegrasi.</p>
+                </div>
 
-                <button type="submit" id="loginSubmitBtn" class="group btn-pill-anim w-full py-3 px-5 bg-[#14171f] hover:bg-[#232836] text-white text-xs font-bold flex items-center justify-between shadow-sm">
-                    <span>Masuk</span>
-                    <span class="btn-arrow-icon text-slate-300">&rarr;</span>
-                </button>
-            </form>
+                <ul class="bima-brand-meta">
+                    <li><strong>Multi-Site RBAC</strong><span>SSB &bull; KBB &bull; IWACO &bull; KDC &bull; LIM</span></li>
+                    <li><strong>Audit &amp; Evidence</strong><span>Log Supabase + Arsip Drive</span></li>
+                </ul>
+            </aside>
 
-            <div class="pt-3 border-t border-slate-200/75 text-[11px] text-[#5a677d] flex items-center justify-between">
-                <span>Login FMS</span>
-                <span class="font-semibold text-[#0f172a]">Create by Moco HO</span>
+            <div class="bima-login-panel">
+                <div class="bima-login-card">
+                    <div class="bima-card-header">
+                        <span class="bima-eyebrow">Portal Masuk</span>
+                        <h2>Masuk ke Dashboard</h2>
+                        <p>Gunakan username akun HO atau site yang sudah terdaftar.</p>
+                    </div>
+
+                    <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="bima-form" novalidate>
+                        <div class="bima-field">
+                            <label for="loginUsername">Username</label>
+                            <input type="text" id="loginUsername" name="username" placeholder="Masukkan username (misal: BIMA-MOCO atau BIMA-KBB)" autocomplete="username" required>
+                        </div>
+
+                        <div class="bima-field">
+                            <div class="bima-label-row">
+                                <label for="loginPassword">Password</label>
+                                <button type="button" id="togglePasswordBtn" class="bima-toggle-btn" onclick="toggleLoginPasswordVisibility()">Show</button>
+                            </div>
+                            <input type="password" id="loginPassword" name="password" placeholder="Masukkan password" autocomplete="current-password" required>
+                        </div>
+
+                        <p id="loginErrorMsg" class="bima-error hidden" role="alert"></p>
+
+                        <button type="submit" id="loginSubmitBtn" class="bima-submit-btn">
+                            <span>Masuk</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </button>
+                    </form>
+
+                    <footer class="bima-card-footer">
+                        <span>Login FMS</span>
+                        <span>Create by Moco HO</span>
+                    </footer>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- WRAPPER APLIKASI SETELAH LOGIN                            -->
-    <!-- ========================================================= -->
+    <!-- WRAPPER APLIKASI SETELAH LOGIN -->
     <div id="appShell" class="hidden">
 
-        <!-- Top Floating Pill Header -->
         <header class="sticky top-3 z-30 w-full px-3 sm:px-6">
             <div class="w-full bg-white/95 rounded-full border border-white border-b-2 border-b-slate-900/15 shadow-md px-4 sm:px-6">
                 <div class="flex items-center justify-between h-14 sm:h-16">
@@ -98,9 +91,7 @@
                             </span>
                             <span class="hidden sm:inline text-[11px]">Menu</span>
                         </button>
-
                         <div class="h-5 w-px bg-slate-300/70 hidden sm:block"></div>
-
                         <div class="min-w-0">
                             <h1 class="text-xs sm:text-sm font-extrabold text-[#0f172a] tracking-tight truncate">Fuel Monitoring System</h1>
                             <p class="text-[10px] sm:text-[11px] font-medium text-[#5a677d] truncate">PT Bima Nusa Internasional</p>
@@ -108,22 +99,17 @@
                     </div>
 
                     <div class="flex items-center space-x-2 flex-shrink-0">
-                        <span id="currentViewBadge" class="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold bg-slate-50 text-[#0f172a] border border-slate-200/80">
-                            FuelDash
-                        </span>
+                        <span id="currentViewBadge" class="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold bg-slate-50 text-[#0f172a] border border-slate-200/80">FuelDash</span>
                         <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-50 text-[#0f172a] border border-slate-200/80 shadow-2xs">
-                            <span class="w-1.5 h-1.5 mr-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
-                            Synergy in Action
+                            <span class="w-1.5 h-1.5 mr-1.5 bg-emerald-500 rounded-full animate-pulse"></span>Synergy in Action
                         </span>
                     </div>
                 </div>
             </div>
         </header>
 
-        <!-- Sidebar Backdrop -->
         <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/35 backdrop-blur-xs z-30 hidden"></div>
 
-        <!-- SIDEBAR -->
         <aside id="mainSidebar" class="fixed top-20 left-3 sm:left-5 z-40 w-64 sm:w-72 ice-shell p-4 flex flex-col justify-between h-[calc(100vh-6rem)] -translate-x-[120%] transition-transform duration-300 ease-out">
             <div class="space-y-5 overflow-y-auto pr-0.5">
                 <div class="flex items-center justify-between px-1">
@@ -136,26 +122,14 @@
                             <p class="text-xs font-bold text-[#0f172a]">Pilih Menu</p>
                         </div>
                     </div>
-                    <button type="button" onclick="toggleSidebar(false)" title="Tutup Sidebar" class="btn-pill-anim w-7 h-7 flex items-center justify-center bg-slate-100 text-slate-600 hover:text-rose-600 text-xs font-bold">✕</button>
+                    <button type="button" onclick="toggleSidebar(false)" title="Tutup Sidebar" class="btn-pill-anim w-7 h-7 flex items-center justify-center bg-slate-100 text-slate-600 hover:text-rose-600 text-xs font-bold">&#10005;</button>
                 </div>
 
                 <nav class="space-y-2">
-                    <button type="button" id="nav-dashboard" onclick="switchSection('dashboard')" class="nav-pill-btn is-active">
-                        <span>Dashboard</span>
-                        <span class="text-xs">&rsaquo;</span>
-                    </button>
-                    <button type="button" id="nav-monthly" onclick="switchSection('monthly')" class="nav-pill-btn">
-                        <span>Input Monthly stok</span>
-                        <span class="text-xs">&rsaquo;</span>
-                    </button>
-                    <button type="button" id="nav-topunit" onclick="switchSection('topunit')" class="nav-pill-btn">
-                        <span>Top Unit boros</span>
-                        <span class="text-xs">&rsaquo;</span>
-                    </button>
-                    <button type="button" id="nav-topuser" onclick="switchSection('topuser')" class="nav-pill-btn">
-                        <span>Top input user</span>
-                        <span class="text-xs">&rsaquo;</span>
-                    </button>
+                    <button type="button" id="nav-dashboard" onclick="switchSection('dashboard')" class="nav-pill-btn is-active"><span>Dashboard</span><span class="text-xs">&rsaquo;</span></button>
+                    <button type="button" id="nav-monthly" onclick="switchSection('monthly')" class="nav-pill-btn"><span>Input Monthly stok</span><span class="text-xs">&rsaquo;</span></button>
+                    <button type="button" id="nav-topunit" onclick="switchSection('topunit')" class="nav-pill-btn"><span>Top Unit boros</span><span class="text-xs">&rsaquo;</span></button>
+                    <button type="button" id="nav-topuser" onclick="switchSection('topuser')" class="nav-pill-btn"><span>Top input user</span><span class="text-xs">&rsaquo;</span></button>
                 </nav>
 
                 <div class="ice-card p-3.5 space-y-1.5">
@@ -166,29 +140,19 @@
 
             <div class="pt-4 mt-4 border-t border-slate-200/80 space-y-2.5">
                 <button type="button" id="themeToggleBtn" onclick="toggleDarkMode()" class="btn-pill-anim w-full py-2.5 px-4 text-xs font-bold bg-white border border-slate-200 text-[#0f172a] hover:bg-slate-50 flex items-center justify-between shadow-2xs">
-                    <span id="themeLabel">Mode Dark/Light</span>
-                    <span id="themeIcon" class="text-sm">&#9790;</span>
+                    <span id="themeLabel">Mode Dark/Light</span><span id="themeIcon" class="text-sm">&#9790;</span>
                 </button>
-
                 <button type="button" id="logoutBtn" onclick="handleLogoutAction()" class="group btn-pill-anim w-full py-2.5 px-4 text-xs font-bold bg-[#14171f] hover:bg-[#232836] text-white flex items-center justify-between shadow-sm">
-                    <span>Log Out</span>
-                    <span class="btn-arrow-icon text-slate-300">&rarr;</span>
+                    <span>Log Out</span><span class="btn-arrow-icon text-slate-300">&rarr;</span>
                 </button>
             </div>
         </aside>
 
-        <!-- Main Content Container -->
         <main class="w-full px-3 sm:px-6 pt-6 space-y-6">
 
-            <!-- ========================================================= -->
-            <!-- VIEW 1: DASHBOARD                                         -->
-            <!-- ========================================================= -->
+            <!-- VIEW 1: DASHBOARD -->
             <div id="view-dashboard" class="space-y-6">
-
-                <!-- KPI Metrics Grid -->
                 <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-
-                    <!-- Kiri (8 Kolom): Ringkasan Operasional (Total Transaksi + Sisa Stok Fuel + Sisa Monthly Plan) -->
                     <div class="lg:col-span-8 ice-shell p-4 sm:p-5 flex flex-col justify-between gap-3.5">
                         <div class="flex items-center justify-between px-1">
                             <span class="text-[11px] font-bold uppercase tracking-widest text-[#5a677d]">Ringkasan Operasional</span>
@@ -196,7 +160,6 @@
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
-                            <!-- Card 1: Total Transaksi -->
                             <div class="sm:col-span-3 ice-card p-4 flex flex-col justify-between min-h-[116px]">
                                 <div class="flex items-center justify-between">
                                     <p class="text-[11px] font-bold uppercase tracking-wide text-[#5a677d]">Total Transaksi</p>
@@ -208,19 +171,15 @@
                                 </div>
                             </div>
 
-                            <!-- Card 2: Sisa Stok Fuel -->
                             <div class="sm:col-span-5 ice-card-gradient p-4 flex items-center space-x-3.5 min-h-[116px]">
                                 <div class="relative w-12 h-16 bg-white/90 border-2 border-slate-300/90 rounded-2xl overflow-hidden flex-shrink-0 flex flex-col justify-end shadow-inner">
                                     <div class="absolute inset-0 flex flex-col justify-between py-1.5 px-1 z-10 opacity-55 pointer-events-none">
-                                        <div class="w-full h-px bg-white"></div>
-                                        <div class="w-full h-px bg-white"></div>
-                                        <div class="w-full h-px bg-white"></div>
+                                        <div class="w-full h-px bg-white"></div><div class="w-full h-px bg-white"></div><div class="w-full h-px bg-white"></div>
                                     </div>
                                     <div id="tankFluid" class="w-[200%] bg-gradient-to-t from-sky-300/85 via-cyan-200/85 to-indigo-200/80 wave-animation transition-all duration-700 ease-out relative" style="height: 0%;">
                                         <div class="absolute top-0 left-0 w-full h-1 bg-white/90 shadow-2xs"></div>
                                     </div>
                                 </div>
-
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-center justify-between gap-2">
                                         <p class="text-[11px] font-bold text-[#5a677d] uppercase tracking-wider truncate">Sisa Stok fuel</p>
@@ -231,15 +190,12 @@
                                 </div>
                             </div>
 
-                            <!-- Card 3: Sisa Monthly Plan -->
                             <div class="sm:col-span-4 ice-card p-4 flex flex-col justify-between min-h-[116px]">
                                 <div class="flex items-center justify-between gap-2">
                                     <p class="text-[11px] font-bold text-[#5a677d] uppercase tracking-wider truncate">Sisa Monthly Plan</p>
                                     <span id="monthlyPlanBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/90 text-[#0f172a] border border-slate-200/80 flex-shrink-0">PLAN</span>
                                 </div>
-                                <div class="my-1.5">
-                                    <p id="monthlyPlanRemaining" class="text-xl sm:text-2xl font-extrabold text-[#0f172a] tabular-nums truncate">0 L</p>
-                                </div>
+                                <div class="my-1.5"><p id="monthlyPlanRemaining" class="text-xl sm:text-2xl font-extrabold text-[#0f172a] tabular-nums truncate">0 L</p></div>
                                 <div class="pt-1.5 border-t border-slate-200/70 flex items-center justify-between gap-1 text-[10px] text-[#5a677d]">
                                     <span id="monthlyPlanEffectiveText" class="truncate">Efektif: 0 L</span>
                                     <span id="monthlyPlanRolloverText" class="font-semibold truncate">Roll: 0 L</span>
@@ -247,38 +203,29 @@
                             </div>
                         </div>
 
-                        <!-- Target tersembunyi untuk kompatibilitas -->
                         <div class="hidden" aria-hidden="true">
-                            <span id="statTxLabel">Total Volume Solar</span>
-                            <span id="statTxAmount">0 L</span>
+                            <span id="statTxLabel">Total Volume Solar</span><span id="statTxAmount">0 L</span>
                         </div>
 
                         <div class="ice-card px-3.5 py-2 flex items-center justify-between text-[11px] text-[#5a677d]">
-                            <span>PT Bima Nusa Internasional</span>
-                            <span class="font-bold text-[#0f172a]">HO Control</span>
+                            <span>PT Bima Nusa Internasional</span><span class="font-bold text-[#0f172a]">HO Control</span>
                         </div>
                     </div>
 
-                    <!-- Kanan (4 Kolom): Site Aktif -->
                     <div class="lg:col-span-4 ice-shell p-4 sm:p-5 flex flex-col justify-between">
                         <div class="ice-card p-5 h-full flex flex-col justify-between">
                             <div class="flex items-center justify-between">
                                 <p class="text-[11px] font-bold uppercase tracking-wider text-[#5a677d]">Site Aktif</p>
                                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#14171f] text-white">AREA</span>
                             </div>
-                            <div class="my-4">
-                                <p id="statActiveSite" class="text-2xl sm:text-3xl font-extrabold text-[#0f172a] tracking-tight truncate">ALL SITE</p>
-                            </div>
+                            <div class="my-4"><p id="statActiveSite" class="text-2xl sm:text-3xl font-extrabold text-[#0f172a] tracking-tight truncate">ALL SITE</p></div>
                             <div class="pt-3 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-[#5a677d]">
-                                <span>Filter Lokasi</span>
-                                <span class="font-bold text-[#0f172a]">&bull; Aktif</span>
+                                <span>Filter Lokasi</span><span class="font-bold text-[#0f172a]">&bull; Aktif</span>
                             </div>
                         </div>
                     </div>
-
                 </section>
 
-                <!-- Filter Bar & Actions -->
                 <section class="ice-shell p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
                         <div class="ice-pill-control flex items-center space-x-1.5 px-3 py-1.5">
@@ -286,59 +233,41 @@
                             <input type="date" id="startDate" class="bg-transparent text-xs font-medium text-slate-700 outline-none tabular-nums">
                             <span class="text-xs text-slate-400">s/d</span>
                             <input type="date" id="endDate" class="bg-transparent text-xs font-medium text-slate-700 outline-none tabular-nums">
-                            <button onclick="resetDateFilter()" title="Reset Tanggal" class="btn-pill-anim w-5 h-5 flex items-center justify-center text-xs text-slate-400 hover:text-red-600 hover:bg-red-50 font-bold">✕</button>
+                            <button onclick="resetDateFilter()" title="Reset Tanggal" class="btn-pill-anim w-5 h-5 flex items-center justify-center text-xs text-slate-400 hover:text-red-600 hover:bg-red-50 font-bold">&#10005;</button>
                         </div>
 
                         <div class="ice-pill-control flex items-center space-x-1.5 px-3 py-1.5">
                             <label for="filterSite" class="text-xs font-bold text-[#0f172a]">Site:</label>
                             <select id="filterSite" class="bg-transparent text-xs font-semibold text-slate-700 outline-none cursor-pointer pr-1">
-                                <option value="ALL">All Site</option>
-                                <option value="SSB">SSB</option>
-                                <option value="KBB">KBB</option>
-                                <option value="IWACO">IWACO</option>
-                                <option value="KDC">KDC</option>
-                                <option value="LIM">LIM</option>
+                                <option value="ALL">All Site</option><option value="SSB">SSB</option><option value="KBB">KBB</option><option value="IWACO">IWACO</option><option value="KDC">KDC</option><option value="LIM">LIM</option>
                             </select>
                         </div>
 
                         <div class="ice-pill-control flex items-center space-x-1.5 px-3 py-1.5">
                             <label for="filterShift" class="text-xs font-bold text-[#0f172a]">Shift:</label>
                             <select id="filterShift" class="bg-transparent text-xs font-semibold text-slate-700 outline-none cursor-pointer pr-1">
-                                <option value="ALL">All Shift</option>
-                                <option value="Day">Day</option>
-                                <option value="Night">Night</option>
+                                <option value="ALL">All Shift</option><option value="Day">Day</option><option value="Night">Night</option>
                             </select>
                         </div>
 
                         <div class="ice-pill-control flex items-center space-x-1.5 px-3 py-1.5">
                             <label for="filterTx" class="text-xs font-bold text-[#0f172a]">Transaction:</label>
                             <select id="filterTx" class="bg-transparent text-xs font-semibold text-slate-700 outline-none cursor-pointer pr-1">
-                                <option value="ALL">All Trx</option>
-                                <option value="ISSUED">Issued</option>
-                                <option value="RECEIPT">Receipt</option>
-                                <option value="TRANSFER INTERN">Transfer Intern</option>
-                                <option value="TRANSFER SITE">Transfer Site</option>
+                                <option value="ALL">All Trx</option><option value="ISSUED">Issued</option><option value="RECEIPT">Receipt</option><option value="TRANSFER INTERN">Transfer Intern</option><option value="TRANSFER SITE">Transfer Site</option>
                             </select>
                         </div>
                     </div>
 
                     <button onclick="exportToExcel()" title="Download Excel" class="group btn-pill-anim px-4 py-2 text-xs font-bold text-white bg-[#14171f] hover:bg-[#232836] flex items-center space-x-2 shadow-sm">
-                        <svg class="w-4 h-4 text-sky-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                        </svg>
-                        <span>Export Excel</span>
-                        <span class="btn-arrow-icon text-xs text-slate-300">&rarr;</span>
+                        <svg class="w-4 h-4 text-sky-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        <span>Export Excel</span><span class="btn-arrow-icon text-xs text-slate-300">&rarr;</span>
                     </button>
                 </section>
 
-                <!-- Table Data Section -->
                 <section class="ice-shell p-2 sm:p-3 overflow-hidden">
                     <div class="bg-gradient-to-r from-[#ede9fe]/48 via-white/95 to-[#dcfce7]/48 rounded-[22px] overflow-hidden border border-white/95 shadow-xs">
                         <div class="px-5 py-3.5 border-b border-slate-200/75 flex flex-wrap justify-between items-center gap-2 bg-white/80">
-                            <div class="flex items-center space-x-2.5">
-                                <span class="w-2.5 h-2.5 rounded-full bg-[#14171f]"></span>
-                                <h2 class="text-xs font-extrabold text-[#0f172a] uppercase tracking-wider">Riwayat Transaksi</h2>
-                            </div>
+                            <div class="flex items-center space-x-2.5"><span class="w-2.5 h-2.5 rounded-full bg-[#14171f]"></span><h2 class="text-xs font-extrabold text-[#0f172a] uppercase tracking-wider">Riwayat Transaksi</h2></div>
                             <span class="text-[11px] font-semibold px-3 py-1 rounded-full bg-white text-[#5a677d] border border-slate-200/70">HO Monitoring Control</span>
                         </div>
 
@@ -346,26 +275,11 @@
                             <table class="w-full text-left text-xs tabular-nums">
                                 <thead class="bg-gradient-to-r from-[#ede9fe]/55 via-white/95 to-[#dcfce7]/55 border-b border-slate-200/80 text-[#0f172a] font-bold">
                                     <tr>
-                                        <th class="p-3 whitespace-nowrap">Waktu Input</th>
-                                        <th class="p-3 whitespace-nowrap">Site</th>
-                                        <th class="p-3 whitespace-nowrap">Shift</th>
-                                        <th class="p-3 whitespace-nowrap">Storage</th>
-                                        <th class="p-3 whitespace-nowrap">Transaksi</th>
-                                        <th class="p-3 whitespace-nowrap">No Unit</th>
-                                        <th class="p-3 whitespace-nowrap">Keterangan Unit</th>
-                                        <th class="p-3 whitespace-nowrap">Material</th>
-                                        <th class="p-3 whitespace-nowrap">Liter</th>
-                                        <th class="p-3 whitespace-nowrap">HM Unit</th>
-                                        <th class="p-3 whitespace-nowrap">Voucher</th>
-                                        <th class="p-3 whitespace-nowrap">PIC</th>
-                                        <th class="p-3 text-center whitespace-nowrap">Evidence</th>
-                                        <th class="p-3 text-center whitespace-nowrap">Action</th>
+                                        <th class="p-3 whitespace-nowrap">Waktu Input</th><th class="p-3 whitespace-nowrap">Site</th><th class="p-3 whitespace-nowrap">Shift</th><th class="p-3 whitespace-nowrap">Storage</th><th class="p-3 whitespace-nowrap">Transaksi</th><th class="p-3 whitespace-nowrap">No Unit</th><th class="p-3 whitespace-nowrap">Keterangan Unit</th><th class="p-3 whitespace-nowrap">Material</th><th class="p-3 whitespace-nowrap">Liter</th><th class="p-3 whitespace-nowrap">HM Unit</th><th class="p-3 whitespace-nowrap">Voucher</th><th class="p-3 whitespace-nowrap">PIC</th><th class="p-3 text-center whitespace-nowrap">Evidence</th><th class="p-3 text-center whitespace-nowrap">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody id="logsTableBody" class="divide-y divide-slate-200/60 text-slate-700 bg-white/90">
-                                    <tr>
-                                        <td colspan="14" class="p-8 text-center text-slate-400">Memuat data transaksi...</td>
-                                    </tr>
+                                    <tr><td colspan="14" class="p-8 text-center text-slate-400">Memuat data transaksi...</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -374,78 +288,40 @@
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="font-medium">Tampilkan</span>
                                 <select id="rowsPerPageSelect" onchange="changeRowsPerPage()" class="ice-pill-control text-xs font-bold text-[#0f172a] px-3 py-1 outline-none cursor-pointer">
-                                    <option value="10">10</option>
-                                    <option value="20">20</option>
-                                    <option value="30" selected>30</option>
-                                    <option value="50">50</option>
+                                    <option value="10">10</option><option value="20">20</option><option value="30" selected>30</option><option value="50">50</option>
                                 </select>
                                 <span id="paginationInfo" class="font-medium">Menampilkan 0 - 0 dari 0 data</span>
                             </div>
 
                             <div class="flex items-center space-x-2">
-                                <button id="prevBtn" onclick="prevPage()" class="btn-pill-anim px-3.5 py-1.5 bg-white border border-slate-200 text-[#0f172a] hover:bg-[#14171f] hover:text-white disabled:opacity-45 disabled:cursor-not-allowed font-semibold">
-                                    &larr; Prev
-                                </button>
+                                <button id="prevBtn" onclick="prevPage()" class="btn-pill-anim px-3.5 py-1.5 bg-white border border-slate-200 text-[#0f172a] hover:bg-[#14171f] hover:text-white disabled:opacity-45 disabled:cursor-not-allowed font-semibold">&larr; Prev</button>
                                 <span id="pageIndicator" class="px-3 py-1 rounded-full bg-white border border-slate-200/70 font-bold text-[#0f172a]">Halaman 1</span>
-                                <button id="nextBtn" onclick="nextPage()" class="group btn-pill-anim px-3.5 py-1.5 bg-[#14171f] text-white hover:bg-[#232836] disabled:opacity-45 disabled:cursor-not-allowed font-semibold flex items-center space-x-1">
-                                    <span>Next</span>
-                                    <span class="btn-arrow-icon">&rarr;</span>
-                                </button>
+                                <button id="nextBtn" onclick="nextPage()" class="group btn-pill-anim px-3.5 py-1.5 bg-[#14171f] text-white hover:bg-[#232836] disabled:opacity-45 disabled:cursor-not-allowed font-semibold flex items-center space-x-1"><span>Next</span><span class="btn-arrow-icon">&rarr;</span></button>
                             </div>
                         </div>
                     </div>
                 </section>
-
             </div>
 
-            <!-- ========================================================= -->
-            <!-- VIEW 2: INPUT MONTHLY STOK (SUPABASE: monthly_fuel_plans) -->
-            <!-- ========================================================= -->
+            <!-- VIEW 2: INPUT MONTHLY STOK -->
             <section id="view-monthly" class="hidden space-y-6">
                 <div class="ice-shell p-5 sm:p-6 space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/80">
                         <div>
                             <h2 class="text-sm sm:text-base font-extrabold text-[#0f172a] uppercase tracking-wider">Input Monthly Plan Fuel</h2>
-                            <p class="text-xs text-[#5a677d] mt-0.5">Input target plan bulanan per site (rollover otomatis Januari–Desember)</p>
+                            <p class="text-xs text-[#5a677d] mt-0.5">Input target plan bulanan per site (rollover otomatis Januari&ndash;Desember)</p>
                         </div>
-                        <button type="button" onclick="switchSection('dashboard')" class="btn-pill-anim px-3.5 py-1.5 text-xs font-bold bg-white border border-slate-200 text-[#0f172a]">
-                            &larr; Kembali ke Dashboard
-                        </button>
+                        <button type="button" onclick="switchSection('dashboard')" class="btn-pill-anim px-3.5 py-1.5 text-xs font-bold bg-white border border-slate-200 text-[#0f172a]">&larr; Kembali ke Dashboard</button>
                     </div>
 
                     <form id="monthlyStockForm" onsubmit="handleMonthlyStockSubmit(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-                        <div class="ice-card p-3.5">
-                            <label class="block font-bold text-[#5a677d] uppercase tracking-wider mb-1.5">Periode Bulan</label>
-                            <input type="month" id="monthlyPeriod" required class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none text-[#0f172a] font-semibold">
-                        </div>
-
-                        <div class="ice-card p-3.5">
-                            <label class="block font-bold text-[#5a677d] uppercase tracking-wider mb-1.5">Site</label>
-                            <select id="monthlySite" required class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none text-[#0f172a] font-semibold">
-                                <option value="SSB">SSB</option>
-                                <option value="KBB">KBB</option>
-                                <option value="IWACO">IWACO</option>
-                                <option value="KDC">KDC</option>
-                                <option value="LIM">LIM</option>
-                            </select>
-                        </div>
-
-                        <div class="ice-card p-3.5">
-                            <label class="block font-bold text-[#5a677d] uppercase tracking-wider mb-1.5">Monthly Plan Dasar (Liter)</label>
-                            <input type="number" step="any" id="monthlyVolume" placeholder="Contoh: 5000000" required class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none text-[#0f172a] font-semibold tabular-nums">
-                        </div>
-
-                        <div class="ice-card p-3.5">
-                            <label class="block font-bold text-[#5a677d] uppercase tracking-wider mb-1.5">Catatan (Opsional)</label>
-                            <input type="text" id="monthlyNotes" placeholder="Plan awal bulan..." class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none text-[#0f172a] font-semibold">
-                        </div>
-
+                        <div class="ice-card p-3.5"><label class="block font-bold text-[#5a677d] uppercase tracking-wider mb-1.5">Periode Bulan</label><input type="month" id="monthlyPeriod" required class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none text-[#0f172a] font-semibold"></div>
+                        <div class="ice-card p-3.5"><label class="block font-bold text-[#5a677d] uppercase tracking-wider mb-1.5">Site</label><select id="monthlySite" required class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none text-[#0f172a] font-semibold"><option value="SSB">SSB</option><option value="KBB">KBB</option><option value="IWACO">IWACO</option><option value="KDC">KDC</option><option value="LIM">LIM</option></select></div>
+                        <div class="ice-card p-3.5"><label class="block font-bold text-[#5a677d] uppercase tracking-wider mb-1.5">Monthly Plan Dasar (Liter)</label><input type="number" step="any" id="monthlyVolume" placeholder="Contoh: 5000000" required class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none text-[#0f172a] font-semibold tabular-nums"></div>
+                        <div class="ice-card p-3.5"><label class="block font-bold text-[#5a677d] uppercase tracking-wider mb-1.5">Catatan (Opsional)</label><input type="text" id="monthlyNotes" placeholder="Plan awal bulan..." class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none text-[#0f172a] font-semibold"></div>
                         <div class="md:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-between gap-3 pt-2">
                             <span id="monthlyStatusNote" class="text-xs text-[#5a677d]">Terhubung ke Supabase (<strong>monthly_fuel_plans</strong>). Input ulang pada site &amp; bulan yang sama otomatis memperbarui data.</span>
-                            <button type="submit" class="group btn-pill-anim px-5 py-2.5 bg-[#14171f] hover:bg-[#232836] text-white text-xs font-bold flex items-center space-x-2">
-                                <span>Simpan Monthly Plan</span>
-                                <span class="btn-arrow-icon">&rarr;</span>
-                            </button>
+                            <button type="submit" class="group btn-pill-anim px-5 py-2.5 bg-[#14171f] hover:bg-[#232836] text-white text-xs font-bold flex items-center space-x-2"><span>Simpan Monthly Plan</span><span class="btn-arrow-icon">&rarr;</span></button>
                         </div>
                     </form>
 
@@ -457,224 +333,109 @@
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-xs tabular-nums">
                                 <thead class="bg-gradient-to-r from-[#ede9fe]/55 via-white/95 to-[#dcfce7]/55 border-b border-slate-200/80 text-[#0f172a] font-bold">
-                                    <tr>
-                                        <th class="p-3">Periode</th>
-                                        <th class="p-3">Site</th>
-                                        <th class="p-3">Plan Dasar (L)</th>
-                                        <th class="p-3">Catatan</th>
-                                        <th class="p-3 text-center">Aksi</th>
-                                    </tr>
+                                    <tr><th class="p-3">Periode</th><th class="p-3">Site</th><th class="p-3">Plan Dasar (L)</th><th class="p-3">Catatan</th><th class="p-3 text-center">Aksi</th></tr>
                                 </thead>
-                                <tbody id="monthlyTableBody" class="divide-y divide-slate-200/60 bg-white/90">
-                                    <tr>
-                                        <td colspan="5" class="p-6 text-center text-slate-400">Memuat data monthly plan...</td>
-                                    </tr>
-                                </tbody>
+                                <tbody id="monthlyTableBody" class="divide-y divide-slate-200/60 bg-white/90"><tr><td colspan="5" class="p-6 text-center text-slate-400">Memuat data monthly plan...</td></tr></tbody>
                             </table>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- ========================================================= -->
-            <!-- VIEW 3: TOP UNIT BOROS (BULAN BERJALAN)                   -->
-            <!-- ========================================================= -->
+            <!-- VIEW 3: TOP UNIT BOROS -->
             <section id="view-topunit" class="hidden space-y-6">
                 <div class="ice-shell p-5 sm:p-6 space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/80">
-                        <div>
-                            <h2 class="text-sm sm:text-base font-extrabold text-[#0f172a] uppercase tracking-wider">Top Unit Boros</h2>
-                            <p class="text-xs text-[#5a677d] mt-0.5">Peringkat unit berdasarkan akumulasi pemakaian fuel (ISSUED) khusus bulan berjalan</p>
-                        </div>
+                        <div><h2 class="text-sm sm:text-base font-extrabold text-[#0f172a] uppercase tracking-wider">Top Unit Boros</h2><p class="text-xs text-[#5a677d] mt-0.5">Peringkat unit berdasarkan akumulasi pemakaian fuel (ISSUED) khusus bulan berjalan</p></div>
                         <div class="flex items-center gap-2">
                             <button type="button" onclick="refreshTopUnits()" class="btn-pill-anim px-3.5 py-1.5 text-xs font-bold bg-[#14171f] text-white">Refresh Peringkat</button>
                             <button type="button" onclick="switchSection('dashboard')" class="btn-pill-anim px-3.5 py-1.5 text-xs font-bold bg-white border border-slate-200 text-[#0f172a]">&larr; Dashboard</button>
                         </div>
                     </div>
-
                     <div class="rounded-[22px] overflow-hidden border border-white/95 bg-gradient-to-r from-[#ede9fe]/45 via-white/95 to-[#dcfce7]/45">
-                        <div class="px-5 py-3 border-b border-slate-200/75 flex items-center justify-between bg-white/80">
-                            <h3 class="text-xs font-extrabold text-[#0f172a] uppercase tracking-wider">Peringkat Pemakaian Fuel per Unit</h3>
-                            <span id="topUnitPeriodBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-[#0f172a] border border-slate-200/70">Bulan Berjalan</span>
-                        </div>
+                        <div class="px-5 py-3 border-b border-slate-200/75 flex items-center justify-between bg-white/80"><h3 class="text-xs font-extrabold text-[#0f172a] uppercase tracking-wider">Peringkat Pemakaian Fuel per Unit</h3><span id="topUnitPeriodBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-[#0f172a] border border-slate-200/70">Bulan Berjalan</span></div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-xs tabular-nums">
-                                <thead class="bg-gradient-to-r from-[#ede9fe]/55 via-white/95 to-[#dcfce7]/55 border-b border-slate-200/80 text-[#0f172a] font-bold">
-                                    <tr>
-                                        <th class="p-3">Rank</th>
-                                        <th class="p-3">No Unit</th>
-                                        <th class="p-3">Site</th>
-                                        <th class="p-3">Jumlah Transaksi</th>
-                                        <th class="p-3">Total Liter</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="topUnitTableBody" class="divide-y divide-slate-200/60 bg-white/90">
-                                    <tr><td colspan="5" class="p-6 text-center text-slate-400">Menghitung peringkat unit...</td></tr>
-                                </tbody>
+                                <thead class="bg-gradient-to-r from-[#ede9fe]/55 via-white/95 to-[#dcfce7]/55 border-b border-slate-200/80 text-[#0f172a] font-bold"><tr><th class="p-3">Rank</th><th class="p-3">No Unit</th><th class="p-3">Site</th><th class="p-3">Jumlah Transaksi</th><th class="p-3">Total Liter</th></tr></thead>
+                                <tbody id="topUnitTableBody" class="divide-y divide-slate-200/60 bg-white/90"><tr><td colspan="5" class="p-6 text-center text-slate-400">Menghitung peringkat unit...</td></tr></tbody>
                             </table>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- ========================================================= -->
-            <!-- VIEW 4: TOP INPUT USER (BULAN BERJALAN)                   -->
-            <!-- ========================================================= -->
+            <!-- VIEW 4: TOP INPUT USER -->
             <section id="view-topuser" class="hidden space-y-6">
                 <div class="ice-shell p-5 sm:p-6 space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/80">
-                        <div>
-                            <h2 class="text-sm sm:text-base font-extrabold text-[#0f172a] uppercase tracking-wider">Top Input User</h2>
-                            <p class="text-xs text-[#5a677d] mt-0.5">Peringkat PIC / user berdasarkan jumlah input transaksi &amp; total liter tercatat khusus bulan berjalan</p>
-                        </div>
+                        <div><h2 class="text-sm sm:text-base font-extrabold text-[#0f172a] uppercase tracking-wider">Top Input User</h2><p class="text-xs text-[#5a677d] mt-0.5">Peringkat PIC / user berdasarkan jumlah input transaksi &amp; total liter tercatat khusus bulan berjalan</p></div>
                         <div class="flex items-center gap-2">
                             <button type="button" onclick="refreshTopUsers()" class="btn-pill-anim px-3.5 py-1.5 text-xs font-bold bg-[#14171f] text-white">Refresh Peringkat</button>
                             <button type="button" onclick="switchSection('dashboard')" class="btn-pill-anim px-3.5 py-1.5 text-xs font-bold bg-white border border-slate-200 text-[#0f172a]">&larr; Dashboard</button>
                         </div>
                     </div>
-
                     <div class="rounded-[22px] overflow-hidden border border-white/95 bg-gradient-to-r from-[#ede9fe]/45 via-white/95 to-[#dcfce7]/45">
-                        <div class="px-5 py-3 border-b border-slate-200/75 flex items-center justify-between bg-white/80">
-                            <h3 class="text-xs font-extrabold text-[#0f172a] uppercase tracking-wider">Peringkat Aktivitas Input per PIC / User</h3>
-                            <span id="topUserPeriodBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-[#0f172a] border border-slate-200/70">Bulan Berjalan</span>
-                        </div>
+                        <div class="px-5 py-3 border-b border-slate-200/75 flex items-center justify-between bg-white/80"><h3 class="text-xs font-extrabold text-[#0f172a] uppercase tracking-wider">Peringkat Aktivitas Input per PIC / User</h3><span id="topUserPeriodBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-[#0f172a] border border-slate-200/70">Bulan Berjalan</span></div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-xs tabular-nums">
-                                <thead class="bg-gradient-to-r from-[#ede9fe]/55 via-white/95 to-[#dcfce7]/55 border-b border-slate-200/80 text-[#0f172a] font-bold">
-                                    <tr>
-                                        <th class="p-3">Rank</th>
-                                        <th class="p-3">PIC / User</th>
-                                        <th class="p-3">Site</th>
-                                        <th class="p-3">Total Input</th>
-                                        <th class="p-3">Total Liter</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="topUserTableBody" class="divide-y divide-slate-200/60 bg-white/90">
-                                    <tr><td colspan="5" class="p-6 text-center text-slate-400">Menghitung peringkat user...</td></tr>
-                                </tbody>
+                                <thead class="bg-gradient-to-r from-[#ede9fe]/55 via-white/95 to-[#dcfce7]/55 border-b border-slate-200/80 text-[#0f172a] font-bold"><tr><th class="p-3">Rank</th><th class="p-3">PIC / User</th><th class="p-3">Site</th><th class="p-3">Total Input</th><th class="p-3">Total Liter</th></tr></thead>
+                                <tbody id="topUserTableBody" class="divide-y divide-slate-200/60 bg-white/90"><tr><td colspan="5" class="p-6 text-center text-slate-400">Menghitung peringkat user...</td></tr></tbody>
                             </table>
                         </div>
                     </div>
                 </div>
             </section>
-
         </main>
-
     </div>
 
-    <!-- Evidence Modal -->
+    <!-- EVIDENCE MODAL -->
     <div id="imageModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="ice-shell max-w-2xl w-full p-5 sm:p-6 relative shadow-2xl">
-            <button onclick="closeModal()" class="btn-pill-anim absolute top-4 right-4 w-8 h-8 flex items-center justify-center bg-white border border-slate-200 text-slate-500 hover:text-red-600 font-bold">✕</button>
+            <button onclick="closeModal()" class="btn-pill-anim absolute top-4 right-4 w-8 h-8 flex items-center justify-center bg-white border border-slate-200 text-slate-500 hover:text-red-600 font-bold">&#10005;</button>
             <h3 class="text-xs font-extrabold text-[#0f172a] uppercase tracking-wider mb-4 pb-2.5 border-b border-slate-200/80">Evidence Transaksi</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="ice-card p-3">
-                    <p class="text-xs font-semibold text-[#5a677d] mb-2">Evidence HM Unit</p>
-                    <img id="modalImgHM" src="" class="w-full h-56 object-cover rounded-xl border border-slate-200 bg-slate-50" alt="Foto HM">
-                </div>
-                <div class="ice-card p-3">
-                    <p class="text-xs font-semibold text-[#5a677d] mb-2">Evidence Liter</p>
-                    <img id="modalImgLiter" src="" class="w-full h-56 object-cover rounded-xl border border-slate-200 bg-slate-50" alt="Foto Liter">
-                </div>
+                <div class="ice-card p-3"><p class="text-xs font-semibold text-[#5a677d] mb-2">Evidence HM Unit</p><img id="modalImgHM" src="" class="w-full h-56 object-cover rounded-xl border border-slate-200 bg-slate-50" alt="Foto HM"></div>
+                <div class="ice-card p-3"><p class="text-xs font-semibold text-[#5a677d] mb-2">Evidence Liter</p><img id="modalImgLiter" src="" class="w-full h-56 object-cover rounded-xl border border-slate-200 bg-slate-50" alt="Foto Liter"></div>
             </div>
         </div>
     </div>
 
-    <!-- Edit Modal -->
+    <!-- EDIT MODAL -->
     <div id="editModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="ice-shell max-w-lg w-full p-6 relative shadow-2xl max-h-[90vh] overflow-y-auto">
-            <button onclick="closeEditModal()" class="btn-pill-anim absolute top-4 right-4 w-8 h-8 flex items-center justify-center bg-white border border-slate-200 text-slate-500 hover:text-red-600 font-bold">✕</button>
+            <button onclick="closeEditModal()" class="btn-pill-anim absolute top-4 right-4 w-8 h-8 flex items-center justify-center bg-white border border-slate-200 text-slate-500 hover:text-red-600 font-bold">&#10005;</button>
             <h3 class="text-sm font-extrabold text-[#0f172a] uppercase tracking-wider mb-4 pb-2.5 border-b border-slate-200/80">Edit Data Transaksi</h3>
-
             <form id="editForm" onsubmit="handleUpdate(event)" class="space-y-4 text-xs">
                 <input type="hidden" id="editId">
-
                 <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-semibold text-[#0f172a] mb-1">Site</label>
-                        <select id="editSiteName" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
-                            <option value="SSB">SSB</option>
-                            <option value="KBB">KBB</option>
-                            <option value="IWACO">IWACO</option>
-                            <option value="KDC">KDC</option>
-                            <option value="LIM">LIM</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block font-semibold text-[#0f172a] mb-1">Shift</label>
-                        <select id="editShift" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
-                            <option value="Day">Day</option>
-                            <option value="Night">Night</option>
-                        </select>
-                    </div>
+                    <div><label class="block font-semibold text-[#0f172a] mb-1">Site</label><select id="editSiteName" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]"><option value="SSB">SSB</option><option value="KBB">KBB</option><option value="IWACO">IWACO</option><option value="KDC">KDC</option><option value="LIM">LIM</option></select></div>
+                    <div><label class="block font-semibold text-[#0f172a] mb-1">Shift</label><select id="editShift" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]"><option value="Day">Day</option><option value="Night">Night</option></select></div>
                 </div>
-
                 <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-semibold text-[#0f172a] mb-1">Storage</label>
-                        <input type="text" id="editFuelStorage" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
-                    </div>
-                    <div>
-                        <label class="block font-semibold text-[#0f172a] mb-1">Transaction</label>
-                        <select id="editReceiptIssued" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
-                            <option value="ISSUED">ISSUED</option>
-                            <option value="RECEIPT">RECEIPT</option>
-                            <option value="TRANSFER INTERN">TRANSFER INTERN</option>
-                            <option value="TRANSFER SITE">TRANSFER SITE</option>
-                        </select>
-                    </div>
+                    <div><label class="block font-semibold text-[#0f172a] mb-1">Storage</label><input type="text" id="editFuelStorage" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]"></div>
+                    <div><label class="block font-semibold text-[#0f172a] mb-1">Transaction</label><select id="editReceiptIssued" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]"><option value="ISSUED">ISSUED</option><option value="RECEIPT">RECEIPT</option><option value="TRANSFER INTERN">TRANSFER INTERN</option><option value="TRANSFER SITE">TRANSFER SITE</option></select></div>
                 </div>
-
                 <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-semibold text-[#0f172a] mb-1">No Unit</label>
-                        <input type="text" id="editNoUnit" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
-                    </div>
-                    <div>
-                        <label class="block font-semibold text-[#0f172a] mb-1">Keterangan Unit</label>
-                        <input type="text" id="editKeteranganUnit" placeholder="Khusus SSB..." class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
-                    </div>
+                    <div><label class="block font-semibold text-[#0f172a] mb-1">No Unit</label><input type="text" id="editNoUnit" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]"></div>
+                    <div><label class="block font-semibold text-[#0f172a] mb-1">Keterangan Unit</label><input type="text" id="editKeteranganUnit" placeholder="Khusus SSB..." class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]"></div>
                 </div>
-
                 <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-semibold text-[#0f172a] mb-1">Material Type</label>
-                        <input type="text" id="editMaterialType" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
-                    </div>
-                    <div>
-                        <label class="block font-semibold text-[#0f172a] mb-1">Jumlah (Liter)</label>
-                        <input type="number" step="any" id="editFuelAmount" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
-                    </div>
+                    <div><label class="block font-semibold text-[#0f172a] mb-1">Material Type</label><input type="text" id="editMaterialType" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]"></div>
+                    <div><label class="block font-semibold text-[#0f172a] mb-1">Jumlah (Liter)</label><input type="number" step="any" id="editFuelAmount" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]"></div>
                 </div>
-
                 <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-semibold text-[#0f172a] mb-1">HM Unit</label>
-                        <input type="text" id="editHmFuelTruck" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
-                    </div>
-                    <div>
-                        <label class="block font-semibold text-[#0f172a] mb-1">No Voucher</label>
-                        <input type="text" id="editNoVoucher" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
-                    </div>
+                    <div><label class="block font-semibold text-[#0f172a] mb-1">HM Unit</label><input type="text" id="editHmFuelTruck" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]"></div>
+                    <div><label class="block font-semibold text-[#0f172a] mb-1">No Voucher</label><input type="text" id="editNoVoucher" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]"></div>
                 </div>
-
-                <div>
-                    <label class="block font-semibold text-[#0f172a] mb-1">PIC Name</label>
-                    <input type="text" id="editPicName" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]">
-                </div>
-
+                <div><label class="block font-semibold text-[#0f172a] mb-1">PIC Name</label><input type="text" id="editPicName" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#14171f]"></div>
                 <div class="flex justify-end space-x-2 pt-3 border-t border-slate-200/80">
                     <button type="button" onclick="closeEditModal()" class="btn-pill-anim px-4 py-2 bg-white border border-slate-200 text-slate-600 font-semibold">Batal</button>
-                    <button type="submit" class="group btn-pill-anim px-5 py-2 bg-[#14171f] text-white font-bold flex items-center space-x-1.5">
-                        <span>Simpan Perubahan</span>
-                        <span class="btn-arrow-icon">&rarr;</span>
-                    </button>
+                    <button type="submit" class="group btn-pill-anim px-5 py-2 bg-[#14171f] text-white font-bold flex items-center space-x-1.5"><span>Simpan Perubahan</span><span class="btn-arrow-icon">&rarr;</span></button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- JavaScript Logic Lengkap -->
     <script src="./script.js"></script>
 </body>
 </html>
