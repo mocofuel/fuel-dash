@@ -50,6 +50,36 @@ async function gasPost(payload = {}) {
     return await res.json();
 }
 
+// Helper Waktu Shift Tambang: Day 07:00-18:59, Night 19:00-06:59
+// Transaksi 00:00-06:59 tetap masuk tanggal produksi hari sebelumnya (H-1)
+function getOperationalShiftInfo(dateInput) {
+    const d = new Date(dateInput);
+    if (isNaN(d.getTime())) return null;
+
+    const hour = d.getHours();
+    const isNight = hour >= 19 || hour < 7;
+    const shift = isNight ? 'Night' : 'Day';
+
+    const opDate = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    if (hour < 7) {
+        opDate.setDate(opDate.getDate() - 1);
+    }
+
+    const year = opDate.getFullYear();
+    const month = opDate.getMonth() + 1;
+    const day = opDate.getDate();
+    const dateKey = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+    return {
+        shift,
+        opDate,
+        dateKey,
+        year,
+        month,
+        originalDate: d
+    };
+}
+
 // ==========================================
 // 0. AUTHENTICATION, SESSION & ROLE PERMISSIONS
 // ==========================================
@@ -272,8 +302,9 @@ function getIssuedForSiteMonth(site, year, month) {
     return allLogs.reduce((sum, row) => {
         if (normTx(row.receipt_issued) !== 'ISSUED') return sum;
         if (row.site_name !== site || !row.created_at) return sum;
-        const d = new Date(row.created_at);
-        return (d.getFullYear() === year && (d.getMonth() + 1) === month)
+        const op = getOperationalShiftInfo(row.created_at);
+        if (!op) return sum;
+        return (op.year === year && op.month === month)
             ? sum + (parseFloat(row.fuel_amount) || 0)
             : sum;
     }, 0);
@@ -451,18 +482,9 @@ function getLocalDateInputValue(dateObj = new Date()) {
     return `${year}-${month}-${day}`;
 }
 
-function parseLocalDayBoundary(dateStr, isEndOfDay = false) {
-    if (!dateStr) return null;
-    const parts = dateStr.split('-').map(Number);
-    if (parts.length !== 3 || parts.some(isNaN)) return null;
-    const [year, month, day] = parts;
-    return isEndOfDay
-        ? new Date(year, month - 1, day, 23, 59, 59, 999)
-        : new Date(year, month - 1, day, 0, 0, 0, 0);
-}
-
 function setDefaultDate() {
-    const today = getLocalDateInputValue(new Date());
+    const opNow = getOperationalShiftInfo(new Date());
+    const today = opNow ? opNow.dateKey : getLocalDateInputValue(new Date());
     if (byId('startDate')) byId('startDate').value = today;
     if (byId('endDate')) byId('endDate').value = today;
     if (byId('monthlyPeriod')) byId('monthlyPeriod').value = today.slice(0, 7);
@@ -507,30 +529,23 @@ function renderTable() {
     const endDateVal = byId('endDate').value;
     const tbody = byId('logsTableBody');
 
-    const startBoundary = parseLocalDayBoundary(startDateVal, false);
-    const endBoundary = parseLocalDayBoundary(endDateVal, true);
-
     byId('statActiveSite').innerText = filterSiteVal === 'ALL' ? 'ALL SITE' : filterSiteVal;
 
     currentlyFilteredLogs = allLogs.filter((item) => {
         const matchSite = filterSiteVal === 'ALL' || item.site_name === filterSiteVal;
-        const itemShift = (item.shift || '').toString().trim();
+        const op = item.created_at ? getOperationalShiftInfo(item.created_at) : null;
+        const itemShift = (op ? op.shift : (item.shift || '')).toString().trim();
         const matchShift = filterShiftVal === 'ALL' || itemShift.toLowerCase() === filterShiftVal.toLowerCase();
         const txType = normTx(item.receipt_issued);
         const matchTx = filterTxVal === 'ALL' || txType === filterTxVal;
 
         let matchDate = true;
-        if (startBoundary || endBoundary) {
-            if (!item.created_at) {
+        if (startDateVal || endDateVal) {
+            if (!op) {
                 matchDate = false;
             } else {
-                const itemDate = new Date(item.created_at);
-                if (isNaN(itemDate.getTime())) {
-                    matchDate = false;
-                } else {
-                    if (startBoundary && itemDate < startBoundary) matchDate = false;
-                    if (endBoundary && itemDate > endBoundary) matchDate = false;
-                }
+                if (startDateVal && op.dateKey < startDateVal) matchDate = false;
+                if (endDateVal && op.dateKey > endDateVal) matchDate = false;
             }
         }
         return matchSite && matchShift && matchTx && matchDate;
@@ -589,8 +604,9 @@ function renderTable() {
         tbody.innerHTML = '<tr><td colspan="14" class="p-8 text-center text-slate-400">Tidak ada data transaksi yang sesuai filter.</td></tr>';
     } else {
         tbody.innerHTML = paginatedLogs.map((log) => {
-            const timeStr = log.created_at
-                ? new Date(log.created_at).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+            const op = log.created_at ? getOperationalShiftInfo(log.created_at) : null;
+            const timeStr = op
+                ? op.originalDate.toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
                 : '-';
             const tx = normTx(log.receipt_issued);
             const badgeStyle = tx === 'ISSUED' ? 'bg-rose-50 text-rose-700 border border-rose-200'
@@ -598,7 +614,7 @@ function renderTable() {
                 : tx.includes('TRANSFER') ? 'bg-sky-50 text-sky-700 border border-sky-200'
                 : 'bg-slate-100 text-slate-600';
 
-            const shiftVal = log.shift || '-';
+            const shiftVal = op ? op.shift : (log.shift || '-');
             const shiftStyle = shiftVal.toLowerCase() === 'day' ? 'bg-amber-50 text-amber-700 border border-amber-200'
                 : shiftVal.toLowerCase() === 'night' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
                 : 'bg-slate-100 text-slate-600';
@@ -651,20 +667,22 @@ function nextPage() {
 // 4. TOP UNIT BOROS & TOP INPUT USER (KHUSUS BULAN BERJALAN)
 // ==========================================
 function getCurrentMonthLogs() {
-    const now = new Date();
-    const curYear = now.getFullYear();
-    const curMonth = now.getMonth();
+    const opNow = getOperationalShiftInfo(new Date());
+    const curYear = opNow ? opNow.year : new Date().getFullYear();
+    const curMonth = opNow ? (opNow.month - 1) : new Date().getMonth();
     const selectedSite = getAssignedSite() || byId('filterSite')?.value || 'ALL';
 
-    const monthLabel = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+    const labelDate = opNow ? opNow.opDate : new Date();
+    const monthLabel = labelDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
     const periodText = `${monthLabel} (${selectedSite === 'ALL' ? 'All Site' : selectedSite})`;
     if (byId('topUnitPeriodBadge')) byId('topUnitPeriodBadge').textContent = periodText;
     if (byId('topUserPeriodBadge')) byId('topUserPeriodBadge').textContent = periodText;
 
     return allLogs.filter((row) => {
         if (!row.created_at) return false;
-        const d = new Date(row.created_at);
-        const sameMonth = d.getFullYear() === curYear && d.getMonth() === curMonth;
+        const op = getOperationalShiftInfo(row.created_at);
+        if (!op) return false;
+        const sameMonth = op.year === curYear && (op.month - 1) === curMonth;
         const sameSite = selectedSite === 'ALL' || row.site_name === selectedSite;
         return sameMonth && sameSite;
     });
@@ -841,15 +859,12 @@ function exportToExcel() {
         let shiftStr = log.shift || '-';
 
         if (log.created_at) {
-            const d = new Date(log.created_at);
-            const hour = d.getHours();
-            if (hour < 7) { d.setDate(d.getDate() - 1); shiftStr = 'Night'; }
-            else if (hour >= 19) shiftStr = 'Night';
-            else shiftStr = 'Day';
-
-            tglStr = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: '2-digit' }).replace(/\./g, '-');
-            const dOriginal = new Date(log.created_at);
-            jamStr = dOriginal.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false });
+            const op = getOperationalShiftInfo(log.created_at);
+            if (op) {
+                shiftStr = op.shift;
+                tglStr = op.opDate.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: '2-digit' }).replace(/\./g, '-');
+                jamStr = op.originalDate.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false });
+            }
         }
 
         return {
