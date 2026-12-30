@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fuel Monitoring System - PT Bima Nusa Internasional</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,7 +41,7 @@
 
                 <ul class="bima-brand-meta">
                     <li><strong>Multi-Site RBAC</strong><span>SSB &bull; KBB &bull; IWACO &bull; KDC &bull; LIM</span></li>
-                    <li><strong>Audit &amp; Evidence</strong><span>Log Supabase - Drive Arch</span></li>
+                    <li><strong>Audit &amp; Evidence</strong><span>Log Google Sheet - Drive Arch</span></li>
                 </ul>
             </aside>
 
@@ -327,7 +326,7 @@
                         <div class="ice-card p-3.5"><label class="block font-bold text-[#5a677d] uppercase tracking-wider mb-1.5">Monthly Plan Dasar (Liter)</label><input type="number" step="any" id="monthlyVolume" placeholder="Contoh: 5000000" required class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none text-[#0f172a] font-semibold tabular-nums"></div>
                         <div class="ice-card p-3.5"><label class="block font-bold text-[#5a677d] uppercase tracking-wider mb-1.5">Catatan (Opsional)</label><input type="text" id="monthlyNotes" placeholder="Plan awal bulan..." class="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none text-[#0f172a] font-semibold"></div>
                         <div class="md:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-between gap-3 pt-2">
-                            <span id="monthlyStatusNote" class="text-xs text-[#5a677d]">Terhubung ke Supabase (<strong>monthly_fuel_plans</strong>). Input ulang pada site &amp; bulan yang sama otomatis memperbarui data.</span>
+                            <span id="monthlyStatusNote" class="text-xs text-[#5a677d]">Terhubung ke Google Sheets (<strong>Monthly_Plans</strong>). Input ulang pada site &amp; bulan yang sama otomatis memperbarui data.</span>
                             <button type="submit" class="group btn-pill-anim px-5 py-2.5 bg-[#14171f] hover:bg-[#232836] text-white text-xs font-bold flex items-center space-x-2"><span>Simpan Monthly Plan</span><span class="btn-arrow-icon">&rarr;</span></button>
                         </div>
                     </form>
