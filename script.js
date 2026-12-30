@@ -1,9 +1,8 @@
-const SUPABASE_URL = "https://kshlkvalbnxsrzmtkido.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_wvWDN6r6liOQnX5OGaOiPw_hdPx6dxU";
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// URL WEB APP GOOGLE APPS SCRIPT (Fuel Logs + Users + Monthly Plans)
+const APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwKBJcQVjAcymgLI5jOyTLD6vua-xy177WT_t3tlo3AUJSu4dq6ttta3uwcW6Y8jZcO/exec";
 
 const SITES = ['SSB', 'KBB', 'IWACO', 'KDC', 'LIM'];
-const AUTH_EMAIL_DOMAIN = 'fuel.local';
+const SESSION_KEY = 'bni_fuel_session_v1';
 const THEME_KEY = 'bni_fuel_theme_mode_v1';
 const SECTION_LABELS = {
     dashboard: 'Dashboard',
@@ -25,8 +24,31 @@ const byId = (id) => document.getElementById(id);
 const fmtLiter = (val) => `${(Number(val) || 0).toLocaleString('id-ID')} L`;
 const normTx = (val) => (val || '').toString().trim().toUpperCase();
 const cleanSpaces = (val) => (val || '').toString().trim().replace(/\s+/g, ' ');
-const isMocoUser = () => currentUserProfile?.role === 'moco';
+const isMocoUser = () => {
+    const role = (currentUserProfile?.role || '').toString().toLowerCase();
+    return role === 'moco' || role === 'admin' || role === 'ho';
+};
 const getAssignedSite = () => (!isMocoUser() ? (currentUserProfile?.site_name || null) : null);
+
+// Helper Request ke Google Apps Script
+async function gasGet(params = {}) {
+    const url = new URL(APPS_SCRIPT_WEB_APP_URL);
+    Object.entries(params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, v);
+    });
+    const res = await fetch(url.toString());
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+}
+
+async function gasPost(payload = {}) {
+    const res = await fetch(APPS_SCRIPT_WEB_APP_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+}
 
 // ==========================================
 // 0. AUTHENTICATION, SESSION & ROLE PERMISSIONS
@@ -41,12 +63,6 @@ function toggleLoginPasswordVisibility() {
     if (btn) btn.textContent = isHidden ? 'Hide' : 'Show';
 }
 
-function usernameToAuthEmail(rawUsername) {
-    const clean = (rawUsername || '').trim().toLowerCase();
-    if (!clean) return '';
-    return clean.includes('@') ? clean : `${clean}@${AUTH_EMAIL_DOMAIN}`;
-}
-
 function setLoginError(msg) {
     const el = byId('loginErrorMsg');
     if (!el) return;
@@ -57,23 +73,6 @@ function setLoginError(msg) {
         el.textContent = '';
         el.classList.add('hidden');
     }
-}
-
-function normalizeProfile(raw, user) {
-    const emailPrefix = (user.email || '').split('@')[0].toUpperCase();
-    const username = (raw?.username || emailPrefix || 'USER').toUpperCase();
-    const role = raw?.role || (username === 'BIMA-MOCO' ? 'moco' : 'site');
-    const derivedSite = username.replace(/^BIMA-/, '');
-    const site_name = role === 'moco'
-        ? null
-        : (raw?.site_name || (SITES.includes(derivedSite) ? derivedSite : null));
-
-    return {
-        id: raw?.id || user.id,
-        username,
-        role,
-        site_name
-    };
 }
 
 function applyRolePermissions() {
@@ -134,7 +133,7 @@ function showAppShell(profile) {
 
     const infoEl = byId('sidebarSessionInfo');
     if (infoEl && profile) {
-        infoEl.textContent = profile.role === 'moco'
+        infoEl.textContent = isMocoUser()
             ? `${profile.username} • HO / All Site`
             : `${profile.username} • Site ${profile.site_name || '-'}`;
     }
@@ -147,20 +146,6 @@ function showAppShell(profile) {
     applyRolePermissions();
     fetchLogs();
     fetchMonthlyPlans();
-}
-
-async function fetchUserProfile(user) {
-    const { data, error } = await supabaseClient
-        .from('user_profiles')
-        .select('id, username, role, site_name')
-        .eq('id', user.id)
-        .maybeSingle();
-
-    if (error) {
-        console.error('Error fetchUserProfile:', error);
-    }
-
-    return normalizeProfile(data || null, user);
 }
 
 async function handleLoginSubmit(event) {
@@ -178,45 +163,51 @@ async function handleLoginSubmit(event) {
 
     if (btn) btn.disabled = true;
 
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
-        email: usernameToAuthEmail(rawUsername),
-        password: passwordInput
-    });
+    try {
+        const res = await gasPost({
+            action: 'login',
+            username: rawUsername,
+            password: passwordInput
+        });
 
-    if (btn) btn.disabled = false;
+        if (res.status !== 'success' || !res.user) {
+            setLoginError(res.message || 'Login gagal. Periksa kembali username dan password Anda.');
+            return;
+        }
 
-    if (error || !data?.user) {
-        setLoginError('Login gagal. Periksa kembali username dan password Anda.');
-        return;
+        const profile = {
+            username: (res.user.username || rawUsername).toUpperCase(),
+            role: (res.user.role || 'site').toLowerCase(),
+            site_name: res.user.site_name || res.user.site || null
+        };
+
+        localStorage.setItem(SESSION_KEY, JSON.stringify(profile));
+        if (byId('loginPassword')) byId('loginPassword').value = '';
+        showAppShell(profile);
+    } catch (err) {
+        setLoginError('Gagal terhubung ke server Apps Script.');
+    } finally {
+        if (btn) btn.disabled = false;
     }
-
-    const profile = await fetchUserProfile(data.user);
-    if (byId('loginPassword')) byId('loginPassword').value = '';
-    showAppShell(profile);
 }
 
-async function handleLogoutAction() {
-    await supabaseClient.auth.signOut();
+function handleLogoutAction() {
+    localStorage.removeItem(SESSION_KEY);
     showLoginScreen();
 }
 
-async function initAuthSession() {
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    if (session?.user) {
-        const profile = await fetchUserProfile(session.user);
-        showAppShell(profile);
-    } else {
-        showLoginScreen();
-    }
-
-    supabaseClient.auth.onAuthStateChange(async (event, authSession) => {
-        if (event === 'SIGNED_OUT' || !authSession?.user) {
-            showLoginScreen();
-        } else if (event === 'SIGNED_IN' && !currentUserProfile) {
-            const profile = await fetchUserProfile(authSession.user);
-            showAppShell(profile);
+function initAuthSession() {
+    try {
+        const saved = localStorage.getItem(SESSION_KEY);
+        if (saved) {
+            const profile = JSON.parse(saved);
+            if (profile?.username) {
+                showAppShell(profile);
+                return;
+            }
         }
-    });
+    } catch (_) {}
+    showLoginScreen();
 }
 
 // ==========================================
@@ -268,7 +259,7 @@ function toggleDarkMode() {
 }
 
 // ==========================================
-// 2. MONTHLY FUEL PLAN (SUPABASE + ROLLOVER JAN-DES)
+// 2. MONTHLY FUEL PLAN (GOOGLE SHEETS + ROLLOVER JAN-DES)
 // ==========================================
 function getActiveYearAndMonth() {
     const startVal = byId('startDate')?.value;
@@ -361,7 +352,7 @@ function renderMonthlyPlansTable() {
     if (badge) badge.textContent = `${monthlyPlans.length} Data`;
 
     if (!monthlyPlans.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data monthly plan di Supabase.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data monthly plan di Google Sheets.</td></tr>';
         return;
     }
 
@@ -381,75 +372,77 @@ function renderMonthlyPlansTable() {
 }
 
 async function fetchMonthlyPlans() {
-    const { data, error } = await supabaseClient
-        .from('monthly_fuel_plans')
-        .select('*')
-        .order('plan_month', { ascending: false });
-
-    if (error) {
-        console.error('Error fetching monthly_fuel_plans:', error);
-        return;
+    try {
+        const res = await gasGet({ action: 'getMonthlyPlans' });
+        if (res.status === 'success') {
+            monthlyPlans = res.data || [];
+            renderMonthlyPlansTable();
+            updateMonthlyPlanCard();
+        }
+    } catch (error) {
+        console.warn('Monthly plans belum tersedia di Code.gs:', error.message);
     }
-
-    monthlyPlans = data || [];
-    renderMonthlyPlansTable();
-    updateMonthlyPlanCard();
 }
 
 async function handleMonthlyStockSubmit(event) {
     event.preventDefault();
     if (!isMocoUser()) {
-        alert('Hanya akun BIMA-MOCO yang dapat mengubah Monthly Plan.');
+        alert('Hanya akun BIMA-MOCO / HO yang dapat mengubah Monthly Plan.');
         return;
     }
 
     const period = byId('monthlyPeriod')?.value;
     const siteName = byId('monthlySite')?.value;
     const basePlan = parseFloat(byId('monthlyVolume')?.value || '0');
-    const notes = (byId('monthlyNotes')?.value || '').trim() || null;
+    const notes = (byId('monthlyNotes')?.value || '').trim() || '-';
 
     if (!period || !siteName || isNaN(basePlan)) return;
 
-    const { error } = await supabaseClient
-        .from('monthly_fuel_plans')
-        .upsert(
-            { site_name: siteName, plan_month: `${period}-01`, base_plan_liter: basePlan, notes },
-            { onConflict: 'site_name,plan_month' }
-        );
+    try {
+        const res = await gasPost({
+            action: 'upsertMonthlyPlan',
+            payload: {
+                site_name: siteName,
+                plan_month: `${period}-01`,
+                base_plan_liter: basePlan,
+                notes
+            }
+        });
+        if (res.status !== 'success') {
+            alert('Gagal menyimpan monthly plan: ' + (res.message || 'Error'));
+            return;
+        }
 
-    if (error) {
-        alert('Gagal menyimpan monthly plan: ' + error.message);
-        return;
+        const noteEl = byId('monthlyStatusNote');
+        if (noteEl) {
+            noteEl.textContent = `Tersimpan: ${siteName} (${period}) = ${fmtLiter(basePlan)}.`;
+        }
+
+        event.target.reset();
+        const periodEl = byId('monthlyPeriod');
+        if (periodEl) periodEl.value = period;
+        await fetchMonthlyPlans();
+    } catch (err) {
+        alert('Gagal terhubung ke server: ' + err.message);
     }
-
-    const noteEl = byId('monthlyStatusNote');
-    if (noteEl) {
-        noteEl.textContent = `Tersimpan ke Supabase: ${siteName} (${period}) = ${fmtLiter(basePlan)}.`;
-    }
-
-    event.target.reset();
-    const periodEl = byId('monthlyPeriod');
-    if (periodEl) periodEl.value = period;
-    await fetchMonthlyPlans();
 }
 
 async function deleteMonthlyPlanRow(id) {
-    if (!id) return;
-    if (!isMocoUser()) {
-        alert('Hanya akun BIMA-MOCO yang dapat menghapus Monthly Plan.');
-        return;
+    if (!id || !isMocoUser()) return;
+    try {
+        const res = await gasPost({ action: 'deleteMonthlyPlan', id });
+        if (res.status !== 'success') {
+            alert('Gagal menghapus monthly plan: ' + (res.message || 'Error'));
+            return;
+        }
+        await fetchMonthlyPlans();
+    } catch (err) {
+        alert('Gagal menghapus data: ' + err.message);
     }
-
-    const { error } = await supabaseClient.from('monthly_fuel_plans').delete().eq('id', id);
-    if (error) {
-        alert('Gagal menghapus monthly plan: ' + error.message);
-        return;
-    }
-    await fetchMonthlyPlans();
 }
 
 // ==========================================
-// 3. DATA UTAMA DASHBOARD (BEBAS LIMIT 1000 BARIS & BEBAS BATAS TAHUN)
+// 3. DATA UTAMA DASHBOARD (GOOGLE SHEETS)
 // ==========================================
 function getLocalDateInputValue(dateObj = new Date()) {
     const year = dateObj.getFullYear();
@@ -476,30 +469,22 @@ function setDefaultDate() {
 }
 
 async function fetchLogs() {
-    const batchSize = 1000;
-    let from = 0;
-    let collected = [];
-
-    while (true) {
-        const { data, error } = await supabaseClient
-            .from('fuel_logs')
-            .select('*')
-            .order('created_at', { ascending: false })
-            .range(from, from + batchSize - 1);
-
-        if (error) {
-            console.error("Error fetching logs:", error);
-            return;
+    try {
+        const assignedSite = getAssignedSite();
+        const res = await gasGet({
+            action: 'getLogs',
+            site: assignedSite || 'ALL',
+            limit: 1000
+        });
+        if (res.status === 'success') {
+            allLogs = (res.data || []).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+            renderTable();
+        } else {
+            console.error('Error fetchLogs:', res.message);
         }
-
-        if (!data || data.length === 0) break;
-        collected = collected.concat(data);
-        if (data.length < batchSize) break;
-        from += batchSize;
+    } catch (error) {
+        console.error('Error fetching logs:', error);
     }
-
-    allLogs = collected;
-    renderTable();
 }
 
 function resetDateFilter() {
@@ -604,7 +589,9 @@ function renderTable() {
         tbody.innerHTML = '<tr><td colspan="14" class="p-8 text-center text-slate-400">Tidak ada data transaksi yang sesuai filter.</td></tr>';
     } else {
         tbody.innerHTML = paginatedLogs.map((log) => {
-            const timeStr = new Date(log.created_at).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+            const timeStr = log.created_at
+                ? new Date(log.created_at).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+                : '-';
             const tx = normTx(log.receipt_issued);
             const badgeStyle = tx === 'ISSUED' ? 'bg-rose-50 text-rose-700 border border-rose-200'
                 : tx === 'RECEIPT' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
@@ -814,15 +801,22 @@ async function handleUpdate(e) {
         pic_name: byId('editPicName').value
     };
 
-    const { error } = await supabaseClient.from('fuel_logs').update(updatedData).eq('id', id);
-    if (error) {
-        alert("Gagal memperbarui data: " + error.message);
-        return;
+    try {
+        const res = await gasPost({
+            action: 'updateLog',
+            id,
+            payload: updatedData
+        });
+        if (res.status !== 'success') {
+            alert("Gagal memperbarui data: " + (res.message || "Error"));
+            return;
+        }
+        alert("Data berhasil diperbarui!");
+        closeEditModal();
+        fetchLogs();
+    } catch (err) {
+        alert("Gagal terhubung ke server: " + err.message);
     }
-
-    alert("Data berhasil diperbarui!");
-    closeEditModal();
-    fetchLogs();
 }
 
 function exportToExcel() {
@@ -895,9 +889,3 @@ try {
 } catch (_) {}
 
 initAuthSession();
-
-setInterval(() => {
-    if (!currentUserProfile) return;
-    fetchLogs();
-    fetchMonthlyPlans();
-}, 30000);
