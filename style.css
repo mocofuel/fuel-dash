@@ -4,7 +4,9 @@
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -362,8 +364,9 @@ body {
    DASHBOARD SHELL, CARDS, CONTROLS & ANIMATIONS
    ========================================================= */
 .ice-shell {
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.95);
   border-radius: 26px;
   box-shadow:
@@ -372,7 +375,7 @@ body {
 }
 
 .ice-card {
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.88);
   border: 1px solid rgba(203, 213, 225, 0.72);
   border-radius: 20px;
   box-shadow: 0 8px 22px -16px rgba(15, 23, 42, 0.18);
@@ -465,7 +468,7 @@ body.dark-mode {
 body.dark-mode .ice-shell,
 body.dark-mode .ice-card,
 body.dark-mode .ice-pill-control {
-  background: rgba(15, 23, 42, 0.88);
+  background: rgba(15, 23, 42, 0.9);
   border-color: rgba(51, 65, 85, 0.85);
   color: #e2e8f0;
   box-shadow: 0 18px 36px -24px rgba(0, 0, 0, 0.75);
@@ -486,4 +489,15 @@ body.dark-mode .nav-pill-btn.is-active {
   background: #f8fafc;
   color: #0f172a;
   border-color: #f8fafc;
+}
+
+body.dark-mode .ice-pill-control input,
+body.dark-mode .ice-pill-control select,
+body.dark-mode #editForm input,
+body.dark-mode #editForm select,
+body.dark-mode #monthlyStockForm input,
+body.dark-mode #monthlyStockForm select {
+  color: #e2e8f0;
+  background-color: rgba(30, 41, 59, 0.9);
+  border-color: rgba(71, 85, 105, 0.85);
 }
