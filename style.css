@@ -1,14 +1,15 @@
 :root { --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif; --font-sans: "Inter", system-ui, sans-serif; --font-mono: "JetBrains Mono", ui-monospace, monospace; }
 *, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; overflow-x: hidden; }
 body { margin: 0; font-family: var(--font-sans); color: #0f172a; background: radial-gradient(circle at 8% 12%, rgba(221, 214, 254, 0.55), transparent 40%), radial-gradient(circle at 92% 18%, rgba(220, 252, 231, 0.65), transparent 42%), radial-gradient(circle at 50% 95%, rgba(224, 242, 254, 0.6), transparent 48%), #f1f5f9; }
 
-.bima-login-shell { position: relative; min-height: 100vh; width: 100%; display: flex; align-items: center; justify-content: center; padding: 20px; overflow: hidden; isolation: isolate; background: #0f172a; }
-.bima-bg-slideshow { position: absolute; inset: -24px; z-index: -1; overflow: hidden; }
+.bima-login-shell { position: relative; min-height: 100dvh; width: 100%; display: flex; align-items: center; justify-content: center; padding: 14px; overflow-y: auto; isolation: isolate; background: #0f172a; }
+.bima-bg-slideshow { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
 .bima-bg-slideshow::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(15, 23, 42, 0.58), rgba(15, 23, 42, 0.38)); pointer-events: none; }
 .bima-bg-slide { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; filter: blur(3px) saturate(1.05); transform: scale(1.05); animation: bimaSlideFade 24s infinite ease-in-out; will-change: opacity, transform; }
 .bima-bg-slide:nth-child(1) { animation-delay: 0s; } .bima-bg-slide:nth-child(2) { animation-delay: 6s; } .bima-bg-slide:nth-child(3) { animation-delay: 12s; } .bima-bg-slide:nth-child(4) { animation-delay: 18s; }
 @keyframes bimaSlideFade { 0%, 100% { opacity: 0; transform: scale(1.05); } 6%, 25% { opacity: 1; transform: scale(1.1); } 31% { opacity: 0; transform: scale(1.11); } }
-.bima-login-grid { position: relative; z-index: 1; width: 100%; max-width: 1040px; min-height: 600px; display: grid; grid-template-columns: 1.05fr 0.95fr; background: #fff; border: 1px solid #cbd5e1; border-radius: 24px; overflow: hidden; box-shadow: 0 28px 60px -24px rgba(15, 23, 42, 0.38); }
+.bima-login-grid { position: relative; z-index: 1; width: 100%; max-width: 1040px; min-height: min(600px, calc(100dvh - 28px)); display: grid; grid-template-columns: 1.05fr 0.95fr; background: #fff; border: 1px solid #cbd5e1; border-radius: 24px; overflow: hidden; box-shadow: 0 28px 60px -24px rgba(15, 23, 42, 0.38); }
 .bima-login-brand { background: linear-gradient(160deg, #0f172a 0%, #162238 62%, #1e293b 100%); color: #f8fafc; padding: 44px 40px; display: flex; flex-direction: column; justify-content: space-between; }
 .bima-brand-top { display: flex; align-items: center; gap: 14px; }
 .bima-logo-mark { width: 48px; height: 48px; border-radius: 14px; background: #fff; padding: 6px; display: grid; place-items: center; flex-shrink: 0; }
