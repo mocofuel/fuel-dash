@@ -286,7 +286,7 @@ function setDefaultDate() {
 
 async function fetchLogs() {
     try {
-        const res = await gasGet({ action: 'getLogs', site: getAssignedSite() || 'ALL', limit: 1000 });
+        const res = await gasGet({ action: 'getLogs', site: getAssignedSite() || 'ALL' });
         if (res.status === 'success') {
             allLogs = (res.data || []).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
             renderTable();
